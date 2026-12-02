@@ -466,26 +466,73 @@
     </div>
   </div>
 
-  <!-- ==================== PHOTO LIGHTBOX MODAL ==================== -->
-  <div id="lightboxModal" class="fixed inset-0 bg-[#2B2A2A]/90 z-50 hidden pointer-events-none items-center justify-center p-4">
-    <div class="max-w-4xl w-full bg-[#2B2A2A] rounded-2xl border border-[#4D4C4C] overflow-hidden shadow-2xl">
-      <div class="px-5 py-3.5 flex items-center justify-between border-b border-[#4D4C4C] text-[#FEFEFE]">
-        <div>
-          <span id="lightboxMeta" class="amb-emphasis-sm text-[#73B134] block"></span>
-          <h4 id="lightboxTitle" class="amb-h3 text-[#FEFEFE]"></h4>
+  <!-- ==================== FULL-RESOLUTION THUMBNAIL & PHOTO INSPECTOR MODAL ==================== -->
+  <div id="lightboxModal" data-action="lightbox-backdrop" class="fixed inset-0 bg-[#141414]/95 z-50 hidden pointer-events-none flex-col justify-between">
+    <!-- Top Inspector Toolbar -->
+    <div class="px-4 sm:px-6 py-3 bg-[#2B2A2A] border-b border-[#4D4C4C] text-[#FEFEFE] flex flex-wrap items-center justify-between gap-3 shrink-0 shadow-lg">
+      <div class="min-w-0">
+        <span id="lightboxMeta" class="amb-emphasis-sm text-[#73B134] block truncate"></span>
+        <h4 id="lightboxTitle" class="amb-h3 text-[#FEFEFE] truncate"></h4>
+      </div>
+
+      <!-- Format Switcher (16:9 <-> 9:16 for Video Thumbnails) & Inspector Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Quick Format Switcher (Shown in 'thumb' mode) -->
+        <div id="lightboxFormatBar" class="hidden items-center bg-[#1B1A1A] p-1 rounded-xl border border-[#4D4C4C]">
+          <button type="button" id="lbBtn16x9" data-action="switch-lightbox-aspect" data-aspect="16:9" class="px-3 py-1.5 rounded-lg amb-caption font-bold uppercase tracking-wider transition cursor-pointer">
+            16:9 Landscape (1920&times;1080)
+          </button>
+          <button type="button" id="lbBtn9x16" data-action="switch-lightbox-aspect" data-aspect="9:16" class="px-3 py-1.5 rounded-lg amb-caption font-bold uppercase tracking-wider transition cursor-pointer">
+            9:16 Vertical (1080&times;1920)
+          </button>
         </div>
-        <button data-action="close-lightbox" type="button" class="p-2 rounded-lg text-[#8C8F94] hover:text-[#FEFEFE] hover:bg-[#4D4C4C] cursor-pointer">
-          <svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+
+        <!-- Safe-Zone Guide Toggle (Shown in 'thumb' mode for Kaleb's UX check) -->
+        <button type="button" id="lbBtnSafeZone" data-action="toggle-lightbox-safezone" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg amb-caption font-bold border border-[#8C8F94]/50 bg-[#4D4C4C] text-[#FEFEFE] hover:border-[#73B134] transition cursor-pointer" title="Toggle YouTube Timestamp / Reels & Shorts UI Safe Zones">
+          <svg class="w-4 h-4 text-[#73B134] pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+          <span id="lbSafeZoneLabel" class="pointer-events-none">Safe Zone Guide: Off</span>
+        </button>
+
+        <!-- Fit vs 100% Pixel Zoom Toggle -->
+        <button type="button" id="lbBtnZoom" data-action="toggle-lightbox-zoom" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg amb-caption font-bold border border-[#8C8F94]/50 bg-[#4D4C4C] text-[#FEFEFE] hover:border-[#73B134] transition cursor-pointer" title="Switch between Fit to Screen and 100% Resolution Zoom/Pan">
+          <svg class="w-4 h-4 text-[#73B134] pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7"/></svg>
+          <span id="lbZoomLabel" class="pointer-events-none">100% Zoom</span>
+        </button>
+
+        <!-- Native Browser Fullscreen API -->
+        <button type="button" data-action="native-fullscreen" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg amb-caption font-bold border border-[#8C8F94]/50 bg-[#4D4C4C] text-[#FEFEFE] hover:border-[#73B134] transition cursor-pointer" title="Toggle Native Monitor Fullscreen">
+          <span class="pointer-events-none">&#x26F6; Fullscreen</span>
+        </button>
+
+        <!-- Open Original File Link (Shown when external/Drive URL exists) -->
+        <a id="lbExternalLink" href="#" target="_blank" rel="noopener" class="hidden items-center gap-1 px-3 py-1.5 rounded-lg amb-caption font-bold bg-[#478B02] text-[#FEFEFE] hover:bg-[#73B134] transition">
+          Open Original File &#x2197;
+        </a>
+
+        <!-- Close Button -->
+        <button data-action="close-lightbox" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg amb-caption font-bold bg-[#C83E37] text-[#FEFEFE] hover:bg-[#C83E37]/90 transition cursor-pointer" aria-label="Close Fullscreen Inspector">
+          <span class="pointer-events-none">&#x2715; Close</span>
         </button>
       </div>
-      <div class="p-5 flex flex-col items-center">
-        <div id="lightboxStage" class="w-full max-h-[65vh] flex items-center justify-center overflow-hidden rounded-xl bg-[#1E1D1D]"></div>
-        <div class="w-full flex items-center justify-between mt-4">
-          <button type="button" data-action="lightbox-prev" class="px-4 py-2 rounded-lg amb-caption font-bold bg-[#4D4C4C] text-[#FEFEFE] hover:bg-[#478B02] cursor-pointer">&larr; Previous Photo</button>
-          <span id="lightboxCounter" class="amb-caption font-bold text-[#FEFEFE]"></span>
-          <button type="button" data-action="lightbox-next" class="px-4 py-2 rounded-lg amb-caption font-bold bg-[#4D4C4C] text-[#FEFEFE] hover:bg-[#478B02] cursor-pointer">Next Photo &rarr;</button>
-        </div>
+    </div>
+
+    <!-- Center Viewport Stage (Supports Fit-to-Screen or 100% Scroll/Pan) -->
+    <div id="lightboxViewport" data-action="lightbox-backdrop" class="flex-1 overflow-auto flex items-center justify-center p-4 sm:p-6 select-none">
+      <div id="lightboxStage" class="relative inline-flex items-center justify-center transition-all"></div>
+    </div>
+
+    <!-- Bottom Navigation Footer -->
+    <div class="px-4 sm:px-6 py-3 bg-[#2B2A2A] border-t border-[#4D4C4C] text-[#FEFEFE] flex flex-wrap items-center justify-between gap-3 shrink-0">
+      <button type="button" id="lbPrevBtn" data-action="lightbox-prev" class="px-4 py-2 rounded-lg amb-caption font-bold bg-[#4D4C4C] text-[#FEFEFE] hover:bg-[#478B02] transition cursor-pointer">
+        &larr; Previous
+      </button>
+      <div class="text-center">
+        <span id="lightboxCounter" class="amb-caption font-bold text-[#FEFEFE] block"></span>
+        <span class="text-[11px] text-[#8C8F94] hidden sm:block">Tip: Use &larr; / &rarr; arrow keys to switch views, or press Esc to exit</span>
       </div>
+      <button type="button" id="lbNextBtn" data-action="lightbox-next" class="px-4 py-2 rounded-lg amb-caption font-bold bg-[#4D4C4C] text-[#FEFEFE] hover:bg-[#478B02] transition cursor-pointer">
+        Next &rarr;
+      </button>
     </div>
   </div>
 
@@ -532,7 +579,15 @@
         activeCaptionTabs: {},    // Post_ID -> 'FB' | 'IG' | 'YT'
         openRevisionForm: {},     // Post_ID -> boolean
         carouselIndex: {},        // Post_ID -> number
-        lightbox: { postId: null, index: 0 },
+        lightbox: {
+          mode: 'photo',          // 'photo' | 'thumb'
+          postId: null,
+          index: 0,
+          aspect: '16:9',         // '16:9' | '9:16'
+          zoom100: false,         // false = Fit to Screen, true = 100% Actual Pixel Zoom/Pan
+          showSafeZone: false,    // Overlay YT Timestamp / IG Reels & YT Shorts UI guides
+          overrideUrls: null,     // Optional live input preview URLs (from Drawer or Aiko form)
+        },
       };
 
       function hoursAgoISO(h) {
@@ -768,6 +823,26 @@
         return m ? m[1] : null;
       }
 
+      // Upgrades Google Drive share links to full uncompressed original resolution (=s0)
+      function getHighResMediaUrls(url) {
+        const clean = String(url || '').trim();
+        const driveId = parseDriveId(clean);
+        if (driveId) {
+          return {
+            hiResSrc: 'https://lh3.googleusercontent.com/d/' + driveId + '=s0',
+            fallbackSrc: 'https://drive.google.com/thumbnail?id=' + driveId + '&sz=w2000',
+            originalUrl: 'https://drive.google.com/file/d/' + driveId + '/view',
+            isDrive: true,
+          };
+        }
+        return {
+          hiResSrc: clean,
+          fallbackSrc: clean,
+          originalUrl: clean.indexOf('demo://') === 0 ? '' : clean,
+          isDrive: false,
+        };
+      }
+
       function generateNextPostId() {
         let maxNum = 206;
         state.posts.forEach((p) => {
@@ -892,23 +967,28 @@
         };
         const toast = document.createElement('div');
         toast.className =
-          'pointer-events-auto px-4 py-3 rounded-xl shadow-xl amb-caption font-semibold flex items-center justify-between gap-3 ' +
+          'pointer-events-auto px-4 py-3 rounded-xl shadow-xl amb-caption font-semibold flex items-center justify-between gap-3 transition-opacity duration-300 ' +
           (colors[type] || colors.success);
         toast.innerHTML = '<span>' + escapeHtml(message) + '</span>';
         container.appendChild(toast);
+
         setTimeout(function () {
-          if (toast.parentNode) toast.parentNode.removeChild(toast);
-        }, 3600);
+          toast.style.opacity = '0';
+          setTimeout(function () {
+            if (toast.parentNode) toast.parentNode.removeChild(toast);
+          }, 300);
+        }, 3400);
       }
 
       function copyTextSafe(text, label) {
-        const val = String(text || '');
-        if (!val) {
-          showToast('Nothing to copy yet for ' + (label || 'this field') + '.', 'info');
+        const value = String(text || '');
+        if (!value) {
+          showToast('Nothing to copy for ' + (label || 'this field') + '.', 'info');
           return;
         }
         const ta = document.createElement('textarea');
-        ta.value = val;
+        ta.value = value;
+        ta.setAttribute('readonly', '');
         ta.style.position = 'fixed';
         ta.style.left = '-9999px';
         document.body.appendChild(ta);
@@ -917,86 +997,175 @@
           document.execCommand('copy');
           showToast('Copied ' + (label || 'text') + ' to clipboard!', 'success');
         } catch (_) {
-          showToast('Copy failed — please select and copy manually.', 'error');
+          showToast('Unable to copy automatically — please select and copy manually.', 'error');
+        } finally {
+          document.body.removeChild(ta);
         }
-        document.body.removeChild(ta);
       }
 
       function setLoading(isLoading) {
         const banner = document.getElementById('loadingBanner');
         const icon = document.getElementById('refreshIcon');
         if (banner) banner.classList.toggle('hidden', !isLoading);
-        if (icon) icon.classList.toggle('animate-spin', isLoading);
+        if (icon) icon.classList.toggle('animate-spin', Boolean(isLoading));
       }
 
       function updateConnectionPill() {
         const pill = document.getElementById('connectionPill');
         if (!pill) return;
         if (state.isDemoMode || !state.apiUrl) {
-          pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-[#73B134]"></span> Demo Mode';
+          pill.className =
+            'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full amb-caption font-semibold bg-[#4D4C4C] text-[#FEFEFE] border border-[#8C8F94]/40';
+          pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-[#73B134]"></span>Demo Mode';
         } else {
-          pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-[#478B02]"></span> Sheets Connected';
+          pill.className =
+            'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full amb-caption font-semibold bg-[#478B02]/30 text-[#FEFEFE] border border-[#73B134]';
+          pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-[#73B134] animate-pulse"></span>Sheets Live';
         }
       }
 
       // -----------------------------------------------------------------------
-      // 5. ARCHITECTURAL SVG PREVIEWS & PHOTO CAROUSEL RENDERERS
+      // 5. MEDIA, HIGH-RES THUMBNAIL & DEMO SVG RENDERERS
       // -----------------------------------------------------------------------
-      function renderDemoPhotoSvg(url, className) {
-        const parts = String(url).replace('demo://photo/', '').split('/');
-        const postId = parts[0] || 'AMB';
-        const idx = Number(parts[1] || 1);
-        const label = decodeURIComponent(parts[2] || 'Modular Shot #' + idx);
-        const interior = idx % 2 === 0;
+      function renderDemoPhotoSvg(url, sizingClass) {
+        const parts = String(url || '').replace('demo://photo/', '').split('/');
+        const postCode = escapeHtml(parts[0] || 'AMB');
+        const shotNum = Number(parts[1] || 1);
+        let rawLabel = 'Modular Architectural Photo';
+        try {
+          rawLabel = decodeURIComponent(parts.slice(2).join('/') || rawLabel);
+        } catch (_) { /* ignore malformed URI */ }
+        const label = escapeHtml(rawLabel);
+        const variant = shotNum % 3;
 
-        if (interior) {
+        // Distinct architectural scenes so multi-photo carousels feel realistic when swiping
+        let sceneSvg = '';
+        if (variant === 1) {
+          // Exterior Skillion Facade & Merbau Deck
+          sceneSvg =
+            '<rect x="0" y="540" width="1200" height="260" fill="#4D4C4C"/>' +
+            '<rect x="0" y="530" width="1200" height="10" fill="#478B02"/>' +
+            '<polygon points="150,275 680,195 1050,260 1050,295 150,310" fill="#73B134"/>' +
+            '<rect x="190" y="298" width="820" height="232" fill="#FEFEFE" stroke="#8C8F94" stroke-width="5"/>' +
+            '<rect x="245" y="340" width="250" height="155" fill="#2B2A2A"/>' +
+            '<rect x="540" y="340" width="130" height="190" fill="#478B02"/>' +
+            '<rect x="715" y="340" width="235" height="125" fill="#2B2A2A"/>';
+        } else if (variant === 2) {
+          // Interior Kitchen Island & Raked Glazing
+          sceneSvg =
+            '<rect x="0" y="560" width="1200" height="240" fill="#3B3A3A"/>' +
+            '<rect x="90" y="140" width="1020" height="420" fill="#F4F5F6" stroke="#8C8F94" stroke-width="4"/>' +
+            '<rect x="160" y="195" width="380" height="230" fill="#2B2A2A" stroke="#4D4C4C" stroke-width="6"/>' +
+            '<rect x="610" y="220" width="420" height="260" fill="#4D4C4C"/>' +
+            '<rect x="310" y="435" width="580" height="125" rx="6" fill="#FEFEFE" stroke="#8C8F94" stroke-width="4"/>' +
+            '<rect x="300" y="423" width="600" height="16" rx="4" fill="#478B02"/>';
+        } else {
+          // Structural Steel Chassis & Site Placement
+          sceneSvg =
+            '<rect x="0" y="550" width="1200" height="250" fill="#4D4C4C"/>' +
+            '<rect x="140" y="250" width="920" height="240" fill="#FEFEFE" stroke="#8C8F94" stroke-width="5"/>' +
+            '<rect x="120" y="490" width="960" height="28" fill="#2B2A2A"/>' +
+            '<rect x="210" y="518" width="26" height="32" fill="#8C8F94"/>' +
+            '<rect x="585" y="518" width="26" height="32" fill="#8C8F94"/>' +
+            '<rect x="960" y="518" width="26" height="32" fill="#8C8F94"/>' +
+            '<rect x="200" y="295" width="220" height="145" fill="#2B2A2A"/>' +
+            '<rect x="465" y="295" width="260" height="145" fill="#478B02"/>' +
+            '<rect x="770" y="295" width="220" height="145" fill="#2B2A2A"/>';
+        }
+
+        return (
+          '<svg viewBox="0 0 1200 800" class="' + sizingClass + ' bg-[#2B2A2A] select-none" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect width="1200" height="800" fill="#242725"/>' +
+          sceneSvg +
+          '<rect x="48" y="44" width="320" height="44" rx="8" fill="#478B02"/>' +
+          '<text x="70" y="73" fill="#FEFEFE" font-family="Inter, sans-serif" font-weight="700" font-style="italic" font-size="22" letter-spacing="1.5">AMB PHOTO #' + shotNum + '</text>' +
+          '<rect x="48" y="668" width="1104" height="88" rx="12" fill="#2B2A2A" opacity="0.94" stroke="#73B134" stroke-width="2"/>' +
+          '<text x="78" y="708" fill="#FEFEFE" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="34">' + label.toUpperCase() + '</text>' +
+          '<text x="78" y="738" fill="#73B134" font-family="Inter, sans-serif" font-weight="600" font-size="18">' + postCode + ' &bull; Edited Carousel Asset (FB &amp; IG)</text>' +
+          '</svg>'
+        );
+      }
+
+      function renderPhotoVisual(url, className, highRes) {
+        if (!url) return '';
+        if (String(url).indexOf('demo://photo/') === 0) {
+          return '<div class="overflow-hidden ' + className + '">' + renderDemoPhotoSvg(url, 'w-full h-full') + '</div>';
+        }
+        const media = getHighResMediaUrls(url);
+        const driveId = parseDriveId(url);
+        const src = highRes ? media.hiResSrc : (driveId ? 'https://lh3.googleusercontent.com/d/' + driveId : url);
+        const fallback = highRes ? media.fallbackSrc : 'https://placehold.co/600x400/4D4C4C/FEFEFE?text=AMB+Drive+Photo';
+        return (
+          '<img src="' + escapeHtml(src) + '" alt="Edited Modular Photo" class="' + className + ' bg-[#2B2A2A]" ' +
+          'onerror="if(!this.dataset.fbk){this.dataset.fbk=1;this.src=\'' + escapeHtml(fallback) + '\';}else{this.src=\'https://placehold.co/1200x800/4D4C4C/FEFEFE?text=AMB+Drive+Photo\';}" />'
+        );
+      }
+
+      // High-Resolution Vector Demo Thumbnails (1920x1080 for 16:9 and 1080x1920 for 9:16)
+      function renderAmbThumbSvgHiRes(post, aspect, sizingClass) {
+        const vertical = aspect === '9:16';
+        const rawTitle = String(post.Title || 'MODULAR BUILDINGS').toUpperCase();
+        const line1 = escapeHtml(rawTitle.slice(0, 22));
+        const line2 = escapeHtml(rawTitle.slice(22, 46));
+        const subBrief = escapeHtml(String(post.Creative_Brief || 'DESIGNED, BUILT & DELIVERED READY TO USE').slice(0, 64));
+
+        if (vertical) {
           return (
-            '<svg viewBox="0 0 600 400" class="' + className + ' object-cover bg-[#FEFEFE] pointer-events-none" xmlns="http://www.w3.org/2000/svg">' +
-            '<rect width="600" height="400" fill="#F4F5F6"/>' +
-            '<polygon points="0,0 600,0 520,70 80,70" fill="#FEFEFE"/>' +
-            '<polygon points="0,400 600,400 520,310 80,310" fill="#D6C7B2"/>' +
-            '<rect x="80" y="70" width="440" height="240" fill="#FEFEFE" stroke="#8C8F94" stroke-width="2"/>' +
-            '<rect x="130" y="105" width="200" height="135" fill="#73B134" opacity="0.28"/>' +
-            '<rect x="130" y="105" width="200" height="135" fill="none" stroke="#4D4C4C" stroke-width="6"/>' +
-            '<line x1="230" y1="105" x2="230" y2="240" stroke="#4D4C4C" stroke-width="4"/>' +
-            '<rect x="210" y="235" width="260" height="82" fill="#4D4C4C"/>' +
-            '<rect x="204" y="227" width="272" height="10" fill="#FEFEFE" stroke="#8C8F94" stroke-width="2"/>' +
-            '<rect x="18" y="18" width="96" height="26" rx="5" fill="#2B2A2A"/>' +
-            '<text x="66" y="35" text-anchor="middle" fill="#73B134" font-family="Inter, sans-serif" font-weight="700" font-size="12">PHOTO ' + idx + '</text>' +
-            '<rect x="0" y="362" width="600" height="38" fill="#2B2A2A" opacity="0.9"/>' +
-            '<text x="20" y="386" fill="#FEFEFE" font-family="Inter, sans-serif" font-weight="600" font-size="13">' + escapeHtml(postId + ' • ' + label) + '</text>' +
+            '<svg viewBox="0 0 1080 1920" class="' + sizingClass + ' bg-[#2B2A2A] select-none" xmlns="http://www.w3.org/2000/svg">' +
+            '<defs><linearGradient id="ambSkyV" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1F2421"/><stop offset="60%" stop-color="#2B2A2A"/><stop offset="100%" stop-color="#3A3939"/></linearGradient></defs>' +
+            '<rect width="1080" height="1920" fill="url(#ambSkyV)"/>' +
+            '<!-- Architectural Ground & Lawn -->' +
+            '<rect x="0" y="1320" width="1080" height="600" fill="#4D4C4C"/>' +
+            '<rect x="0" y="1308" width="1080" height="14" fill="#478B02"/>' +
+            '<!-- Full-Detail Skillion Modular Home Illustration -->' +
+            '<polygon points="80,930 580,780 1000,895 1000,948 80,975" fill="#73B134"/>' +
+            '<rect x="125" y="955" width="830" height="353" fill="#FEFEFE" stroke="#8C8F94" stroke-width="6"/>' +
+            '<!-- Glazing & Timber Entry -->' +
+            '<rect x="185" y="1015" width="240" height="225" fill="#2B2A2A" stroke="#4D4C4C" stroke-width="8"/>' +
+            '<line x1="305" y1="1015" x2="305" y2="1240" stroke="#8C8F94" stroke-width="6"/>' +
+            '<rect x="475" y="1015" width="155" height="293" fill="#478B02"/>' +
+            '<rect x="680" y="1015" width="215" height="175" fill="#2B2A2A" stroke="#4D4C4C" stroke-width="8"/>' +
+            '<!-- Merbau Deck & Subfloor Piers -->' +
+            '<rect x="105" y="1282" width="870" height="26" fill="#8C8F94"/>' +
+            '<!-- Top Brand Lockup & Headline inside 9:16 Safe Zone -->' +
+            '<rect x="76" y="270" width="420" height="54" rx="8" fill="#478B02"/>' +
+            '<text x="102" y="307" fill="#FEFEFE" font-family="Inter, sans-serif" font-weight="700" font-style="italic" font-size="30" letter-spacing="2">AFFORDABLE MODULAR</text>' +
+            '<text x="76" y="425" fill="#FEFEFE" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="96">' + line1 + '</text>' +
+            (line2 ? '<text x="76" y="520" fill="#73B134" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="88">' + line2 + '</text>' : '') +
+            '<text x="76" y="595" fill="#FEFEFE" opacity="0.9" font-family="Inter, sans-serif" font-weight="600" font-size="30">' + subBrief + '</text>' +
+            '<!-- Resolution & Spec Footer -->' +
+            '<rect x="76" y="1430" width="928" height="110" rx="16" fill="#2B2A2A" stroke="#73B134" stroke-width="3"/>' +
+            '<text x="112" y="1478" fill="#73B134" font-family="Inter, sans-serif" font-weight="700" font-size="26">9:16 VERTICAL THUMBNAIL &bull; 1080 &times; 1920 FULL RESOLUTION</text>' +
+            '<text x="112" y="1516" fill="#FEFEFE" font-family="Inter, sans-serif" font-weight="500" font-size="24">affordablemodularbuildings.com.au &bull; Post ID: ' + escapeHtml(post.Post_ID) + '</text>' +
             '</svg>'
           );
         }
 
         return (
-          '<svg viewBox="0 0 600 400" class="' + className + ' object-cover bg-[#2B2A2A] pointer-events-none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect width="600" height="400" fill="#DCE6DC"/>' +
-          '<rect x="0" y="285" width="600" height="115" fill="#478B02" opacity="0.85"/>' +
-          '<rect x="0" y="281" width="600" height="5" fill="#4D4C4C"/>' +
-          '<polygon points="95,148 505,112 515,128 95,164" fill="#2B2A2A"/>' +
-          '<rect x="112" y="156" width="376" height="125" fill="#FEFEFE" stroke="#8C8F94" stroke-width="2"/>' +
-          '<rect x="136" y="176" width="112" height="90" fill="#4D4C4C"/>' +
-          '<rect x="272" y="176" width="64" height="105" fill="#478B02"/>' +
-          '<rect x="358" y="176" width="104" height="64" fill="#4D4C4C"/>' +
-          '<rect x="18" y="18" width="96" height="26" rx="5" fill="#2B2A2A"/>' +
-          '<text x="66" y="35" text-anchor="middle" fill="#73B134" font-family="Inter, sans-serif" font-weight="700" font-size="12">PHOTO ' + idx + '</text>' +
-          '<rect x="0" y="362" width="600" height="38" fill="#2B2A2A" opacity="0.9"/>' +
-          '<text x="20" y="386" fill="#FEFEFE" font-family="Inter, sans-serif" font-weight="600" font-size="13">' + escapeHtml(postId + ' • ' + label) + '</text>' +
+          '<svg viewBox="0 0 1920 1080" class="' + sizingClass + ' bg-[#2B2A2A] select-none" xmlns="http://www.w3.org/2000/svg">' +
+          '<defs><linearGradient id="ambSkyL" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1E221F"/><stop offset="55%" stop-color="#2B2A2A"/><stop offset="100%" stop-color="#3B3A3A"/></linearGradient></defs>' +
+          '<rect width="1920" height="1080" fill="url(#ambSkyL)"/>' +
+          '<!-- Ground Plane & Site Green Horizon Trim -->' +
+          '<rect x="0" y="810" width="1920" height="270" fill="#4D4C4C"/>' +
+          '<rect x="0" y="798" width="1920" height="12" fill="#478B02"/>' +
+          '<!-- Architectural Modular Home Elevation (Right Side) -->' +
+          '<polygon points="820,445 1805,340 1835,392 820,492" fill="#73B134"/>' +
+          '<rect x="865" y="476" width="915" height="322" fill="#FEFEFE" stroke="#8C8F94" stroke-width="6"/>' +
+          '<rect x="925" y="530" width="260" height="220" fill="#2B2A2A" stroke="#4D4C4C" stroke-width="8"/>' +
+          '<line x1="1055" y1="530" x2="1055" y2="750" stroke="#8C8F94" stroke-width="6"/>' +
+          '<rect x="1235" y="530" width="160" height="268" fill="#478B02"/>' +
+          '<rect x="1445" y="530" width="275" height="175" fill="#2B2A2A" stroke="#4D4C4C" stroke-width="8"/>' +
+          '<!-- Left Typography & Brand Copy -->' +
+          '<rect x="96" y="130" width="460" height="58" rx="8" fill="#478B02"/>' +
+          '<text x="124" y="169" fill="#FEFEFE" font-family="Inter, sans-serif" font-weight="700" font-style="italic" font-size="32" letter-spacing="2">AFFORDABLE MODULAR</text>' +
+          '<text x="96" y="315" fill="#FEFEFE" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="116">' + line1 + '</text>' +
+          (line2 ? '<text x="96" y="425" fill="#73B134" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="104">' + line2 + '</text>' : '') +
+          '<text x="96" y="515" fill="#FEFEFE" opacity="0.92" font-family="Inter, sans-serif" font-weight="500" font-size="32">' + subBrief + '</text>' +
+          '<!-- Bottom Spec Pill -->' +
+          '<rect x="96" y="875" width="1120" height="112" rx="16" fill="#2B2A2A" stroke="#73B134" stroke-width="3"/>' +
+          '<text x="134" y="925" fill="#73B134" font-family="Inter, sans-serif" font-weight="700" font-size="28">16:9 LANDSCAPE THUMBNAIL &bull; 1920 &times; 1080 FULL HD</text>' +
+          '<text x="134" y="964" fill="#FEFEFE" font-family="Inter, sans-serif" font-weight="500" font-size="24">affordablemodularbuildings.com.au &bull; Post ID: ' + escapeHtml(post.Post_ID) + '</text>' +
           '</svg>'
-        );
-      }
-
-      function renderPhotoVisual(url, className) {
-        if (!url) return '';
-        if (String(url).indexOf('demo://photo/') === 0) {
-          return '<div class="overflow-hidden ' + className + '">' + renderDemoPhotoSvg(url, 'w-full h-full') + '</div>';
-        }
-        const driveId = parseDriveId(url);
-        const src = driveId ? 'https://lh3.googleusercontent.com/d/' + driveId : url;
-        return (
-          '<img src="' + escapeHtml(src) + '" alt="Edited Modular Photo" class="' + className + ' object-cover bg-[#2B2A2A]" ' +
-          'onerror="this.src=\'https://placehold.co/600x400/4D4C4C/FEFEFE?text=AMB+Drive+Photo\'" />'
         );
       }
 
@@ -1037,7 +1206,10 @@
         );
       }
 
-      function renderThumbnailBox(post, url, aspect) {
+      // Renders a Thumbnail Preview Box + Explicit "⛶ View Fullscreen" Button & Clickable Image
+      function renderThumbnailBox(post, url, aspect, opts) {
+        const options = opts || {};
+        const interactive = options.interactive !== false;
         const label = aspect === '16:9' ? 'Landscape (16:9)' : 'Vertical (9:16)';
         if (!url) {
           return (
@@ -1046,10 +1218,33 @@
             '<span>Awaiting Graphics URL</span></div>'
           );
         }
-        if (String(url).indexOf('demo://') === 0) return renderAmbThumbSvg(post, aspect);
-        const driveId = parseDriveId(url);
-        const src = driveId ? 'https://lh3.googleusercontent.com/d/' + driveId : url;
-        return '<img src="' + escapeHtml(src) + '" alt="' + label + '" class="w-full h-44 object-cover rounded-xl border border-[#8C8F94]/50 bg-[#2B2A2A]" onerror="this.src=\'https://placehold.co/640x360/4D4C4C/FEFEFE?text=AMB+Thumbnail\'" />';
+
+        let visualHtml = '';
+        if (String(url).indexOf('demo://') === 0) {
+          visualHtml = renderAmbThumbSvg(post, aspect);
+        } else {
+          const driveId = parseDriveId(url);
+          const src = driveId ? 'https://lh3.googleusercontent.com/d/' + driveId + '=w1000' : url;
+          visualHtml =
+            '<img src="' + escapeHtml(src) + '" alt="' + label + '" class="w-full h-44 object-cover rounded-xl border border-[#8C8F94]/50 bg-[#2B2A2A] pointer-events-none" ' +
+            'onerror="this.src=\'https://placehold.co/640x360/4D4C4C/FEFEFE?text=AMB+Thumbnail\'" />';
+        }
+
+        if (!interactive) {
+          return visualHtml;
+        }
+
+        return (
+          '<div class="relative group rounded-xl overflow-hidden">' +
+          '<div data-action="open-thumb-lightbox" data-post-id="' + escapeHtml(post.Post_ID) + '" data-aspect="' + aspect + '" class="cursor-zoom-in block" title="Click to inspect ' + label + ' thumbnail in full resolution">' +
+          visualHtml +
+          '</div>' +
+          '<button type="button" data-action="open-thumb-lightbox" data-post-id="' + escapeHtml(post.Post_ID) + '" data-aspect="' + aspect + '" ' +
+          'class="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#2B2A2A]/95 hover:bg-[#478B02] text-[#FEFEFE] text-[12px] font-bold border border-[#73B134]/80 shadow-lg transition cursor-pointer">' +
+          '<span class="pointer-events-none">&#x26F6; View Fullscreen</span>' +
+          '</button>' +
+          '</div>'
+        );
       }
 
       function renderVideoBox(post) {
@@ -1087,7 +1282,7 @@
         if (compact) {
           return (
             '<div class="relative overflow-hidden h-44 bg-[#2B2A2A]">' +
-            renderPhotoVisual(photos[0], 'w-full h-44 border-0 rounded-none') +
+            renderPhotoVisual(photos[0], 'w-full h-44 object-cover border-0 rounded-none') +
             '<span class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-md bg-[#2B2A2A]/90 text-[#FEFEFE] amb-caption font-bold border border-[#73B134]/60">' +
             photos.length + ' Photos &bull; FB &amp; IG</span></div>'
           );
@@ -1098,7 +1293,7 @@
             return (
               '<button type="button" data-action="carousel-jump" data-post-id="' + escapeHtml(post.Post_ID) + '" data-idx="' + idx + '" ' +
               'class="relative rounded-lg overflow-hidden h-12 border-2 transition cursor-pointer ' + activeCls + '">' +
-              renderPhotoVisual(u, 'w-full h-full border-0 rounded-none') +
+              renderPhotoVisual(u, 'w-full h-full object-cover border-0 rounded-none') +
               '<span class="absolute bottom-0.5 right-0.5 px-1 rounded bg-[#2B2A2A]/85 text-[#FEFEFE] text-[9px] font-bold pointer-events-none">' + (idx + 1) + '</span>' +
               '</button>'
             );
@@ -1109,11 +1304,13 @@
           '<div class="space-y-2.5">' +
           '<div class="relative rounded-xl overflow-hidden border border-[#8C8F94]/50 bg-[#2B2A2A] h-60">' +
           '<button type="button" data-action="open-lightbox" data-post-id="' + escapeHtml(post.Post_ID) + '" data-idx="' + activeIdx + '" class="w-full h-full block cursor-zoom-in">' +
-          renderPhotoVisual(photos[activeIdx], 'w-full h-60 border-0 rounded-none') +
+          renderPhotoVisual(photos[activeIdx], 'w-full h-60 object-cover border-0 rounded-none') +
           '</button>' +
           '<button type="button" data-action="carousel-prev" data-post-id="' + escapeHtml(post.Post_ID) + '" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-[#2B2A2A]/85 text-[#FEFEFE] hover:bg-[#478B02] flex items-center justify-center font-bold shadow cursor-pointer" aria-label="Previous photo">&larr;</button>' +
           '<button type="button" data-action="carousel-next" data-post-id="' + escapeHtml(post.Post_ID) + '" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-[#2B2A2A]/85 text-[#FEFEFE] hover:bg-[#478B02] flex items-center justify-center font-bold shadow cursor-pointer" aria-label="Next photo">&rarr;</button>' +
-          '<div class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-md bg-[#2B2A2A]/90 text-[#FEFEFE] amb-caption font-bold pointer-events-none">Photo ' + (activeIdx + 1) + ' of ' + photos.length + '</div>' +
+          '<div class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-md bg-[#2B2A2A]/90 text-[#FEFEFE] amb-caption font-bold pointer-events-none">Photo ' + (activeIdx + 1) + ' of ' + photos.length + '</div>' +
+          '<button type="button" data-action="open-lightbox" data-post-id="' + escapeHtml(post.Post_ID) + '" data-idx="' + activeIdx + '" class="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#2B2A2A]/95 hover:bg-[#478B02] text-[#FEFEFE] text-[12px] font-bold border border-[#73B134]/80 shadow-lg transition cursor-pointer">' +
+          '<span class="pointer-events-none">&#x26F6; View Fullscreen</span></button>' +
           '</div>' +
           '<div class="grid grid-cols-6 sm:grid-cols-8 gap-1.5">' + thumbsHtml + '</div>' +
           '</div>'
@@ -1427,7 +1624,7 @@
                     ? renderPhotoCarousel(p, true)
                     : '<div class="h-44 overflow-hidden bg-[#2B2A2A]">' +
                       (p.Thumb_Landscape_URL
-                        ? renderThumbnailBox(p, p.Thumb_Landscape_URL, '16:9').replace('rounded-xl border border-[#8C8F94]/50', 'rounded-none border-0')
+                        ? renderThumbnailBox(p, p.Thumb_Landscape_URL, '16:9', { interactive: false }).replace('rounded-xl border border-[#8C8F94]/50', 'rounded-none border-0')
                         : renderVideoBox(p).replace('h-52 rounded-xl border border-[#8C8F94]/60', 'h-44 rounded-none border-0')) +
                       '</div>';
 
@@ -1551,8 +1748,10 @@
                 '<button type="button" data-action="copy-post-caption" data-post-id="' + escapeHtml(p.Post_ID) + '" data-plat="FB" class="px-3 py-1.5 rounded-lg amb-caption font-bold bg-[#F4F5F6] border border-[#8C8F94]/40 hover:border-[#478B02] cursor-pointer">Copy FB Caption</button>' +
                 '<button type="button" data-action="copy-post-caption" data-post-id="' + escapeHtml(p.Post_ID) + '" data-plat="IG" class="px-3 py-1.5 rounded-lg amb-caption font-bold bg-[#F4F5F6] border border-[#8C8F94]/40 hover:border-[#478B02] cursor-pointer">Copy IG Caption</button>' +
                 (p.Content_Type === 'Video'
-                  ? '<button type="button" data-action="copy-post-caption" data-post-id="' + escapeHtml(p.Post_ID) + '" data-plat="YT" class="px-3 py-1.5 rounded-lg amb-caption font-bold bg-[#F4F5F6] border border-[#8C8F94]/40 hover:border-[#478B02] cursor-pointer">Copy YT Caption</button>'
-                  : '') +
+                  ? '<button type="button" data-action="copy-post-caption" data-post-id="' + escapeHtml(p.Post_ID) + '" data-plat="YT" class="px-3 py-1.5 rounded-lg amb-caption font-bold bg-[#F4F5F6] border border-[#8C8F94]/40 hover:border-[#478B02] cursor-pointer">Copy YT Caption</button>' +
+                    (p.Thumb_Landscape_URL ? '<button type="button" data-action="open-thumb-lightbox" data-post-id="' + escapeHtml(p.Post_ID) + '" data-aspect="16:9" class="px-3 py-1.5 rounded-lg amb-caption font-bold bg-[#2B2A2A] text-[#FEFEFE] hover:bg-[#478B02] cursor-pointer">&#x26F6; 16:9 Fullscreen</button>' : '') +
+                    (p.Thumb_Vertical_URL ? '<button type="button" data-action="open-thumb-lightbox" data-post-id="' + escapeHtml(p.Post_ID) + '" data-aspect="9:16" class="px-3 py-1.5 rounded-lg amb-caption font-bold bg-[#2B2A2A] text-[#FEFEFE] hover:bg-[#478B02] cursor-pointer">&#x26F6; 9:16 Fullscreen</button>' : '')
+                  : '<button type="button" data-action="open-lightbox" data-post-id="' + escapeHtml(p.Post_ID) + '" data-idx="0" class="px-3 py-1.5 rounded-lg amb-caption font-bold bg-[#2B2A2A] text-[#FEFEFE] hover:bg-[#478B02] cursor-pointer">&#x26F6; Photos Fullscreen</button>') +
                 '</div></div>' +
                 '<div class="flex items-center gap-2.5 shrink-0">' +
                 '<button type="button" data-action="open-drawer" data-post-id="' + escapeHtml(p.Post_ID) + '" class="px-4 py-2.5 rounded-xl amb-caption font-bold border border-[#8C8F94] text-[#4D4C4C] hover:bg-[#F4F5F6] cursor-pointer">View Assets</button>' +
@@ -1613,9 +1812,13 @@
                 '<div class="flex items-center justify-between">' +
                 '<span class="amb-caption font-bold text-[#4D4C4C]">Google Drive Thumbnail Links</span>' +
                 '<button type="button" data-action="fill-demo-thumbs" data-post-id="' + escapeHtml(p.Post_ID) + '" class="amb-caption font-bold text-[#478B02] hover:underline cursor-pointer">+ Fill Sample Demo Links</button></div>' +
-                '<div><label class="block amb-caption font-semibold text-[#4D4C4C] mb-1">Landscape (16:9) Drive URL *</label>' +
+                '<div>' +
+                '<div class="flex items-center justify-between mb-1"><label class="amb-caption font-semibold text-[#4D4C4C]">Landscape (16:9) Drive URL *</label>' +
+                '<button type="button" data-action="preview-form-thumb" data-post-id="' + escapeHtml(p.Post_ID) + '" data-aspect="16:9" class="text-[12px] font-bold text-[#478B02] hover:underline cursor-pointer">&#x26F6; View Fullscreen</button></div>' +
                 '<input name="landscapeUrl" type="text" required value="' + escapeHtml(p.Thumb_Landscape_URL) + '" placeholder="https://drive.google.com/file/d/.../view" class="w-full px-3 py-2 rounded-lg border border-[#8C8F94] text-sm text-[#4D4C4C]" /></div>' +
-                '<div><label class="block amb-caption font-semibold text-[#4D4C4C] mb-1">Vertical (9:16) Drive URL *</label>' +
+                '<div>' +
+                '<div class="flex items-center justify-between mb-1"><label class="amb-caption font-semibold text-[#4D4C4C]">Vertical (9:16) Drive URL *</label>' +
+                '<button type="button" data-action="preview-form-thumb" data-post-id="' + escapeHtml(p.Post_ID) + '" data-aspect="9:16" class="text-[12px] font-bold text-[#478B02] hover:underline cursor-pointer">&#x26F6; View Fullscreen</button></div>' +
                 '<input name="verticalUrl" type="text" required value="' + escapeHtml(p.Thumb_Vertical_URL) + '" placeholder="https://drive.google.com/file/d/.../view" class="w-full px-3 py-2 rounded-lg border border-[#8C8F94] text-sm text-[#4D4C4C]" /></div>' +
                 '</div></div>' +
                 '<button type="submit" class="w-full py-2.5 px-4 rounded-xl amb-caption font-bold uppercase tracking-wider bg-[#478B02] text-[#FEFEFE] hover:bg-[#73B134] shadow-sm cursor-pointer">Mark Thumbnails Ready &rarr;</button>' +
@@ -1723,11 +1926,25 @@
                 .join('');
 
               const leftMedia = isPhoto
-                ? '<div><div class="flex items-center justify-between mb-1.5"><span class="amb-caption font-bold uppercase tracking-wider text-[#4D4C4C]">Edited Photo Carousel (' + parsePhotoList(p.Photo_URLs).length + ' Photos — Click to Zoom)</span><span class="amb-caption font-bold text-[#478B02]">&#10003; 6–12 Spec Met</span></div>' + renderPhotoCarousel(p, false) + '</div>'
+                ? '<div><div class="flex items-center justify-between mb-1.5"><span class="amb-caption font-bold uppercase tracking-wider text-[#4D4C4C]">Edited Photo Carousel (' + parsePhotoList(p.Photo_URLs).length + ' Photos)</span>' +
+                  '<button type="button" data-action="open-lightbox" data-post-id="' + escapeHtml(p.Post_ID) + '" data-idx="' + (state.carouselIndex[p.Post_ID] || 0) + '" class="amb-caption font-bold text-[#478B02] hover:underline cursor-pointer">&#x26F6; View Fullscreen</button></div>' +
+                  renderPhotoCarousel(p, false) + '</div>'
                 : '<div><div class="flex items-center justify-between mb-1.5"><span class="amb-caption font-bold uppercase tracking-wider text-[#4D4C4C]">Video Cut Preview</span><span class="amb-caption font-bold text-[#478B02]">&#10003; Video Ready</span></div>' + renderVideoBox(p) + '</div>' +
                   '<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">' +
-                  '<div><span class="block amb-caption font-bold uppercase tracking-wider text-[#4D4C4C] mb-1.5">Landscape (16:9)</span>' + renderThumbnailBox(p, p.Thumb_Landscape_URL, '16:9') + '</div>' +
-                  '<div><span class="block amb-caption font-bold uppercase tracking-wider text-[#4D4C4C] mb-1.5">Vertical (9:16)</span>' + renderThumbnailBox(p, p.Thumb_Vertical_URL, '9:16') + '</div></div>';
+                  '<div>' +
+                  '<div class="flex items-center justify-between mb-1.5">' +
+                  '<span class="amb-caption font-bold uppercase tracking-wider text-[#4D4C4C]">Landscape (16:9)</span>' +
+                  '<button type="button" data-action="open-thumb-lightbox" data-post-id="' + escapeHtml(p.Post_ID) + '" data-aspect="16:9" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-[#478B02]/12 text-[#478B02] hover:bg-[#478B02] hover:text-[#FEFEFE] border border-[#478B02]/40 transition cursor-pointer">&#x26F6; Fullscreen</button>' +
+                  '</div>' +
+                  renderThumbnailBox(p, p.Thumb_Landscape_URL, '16:9') +
+                  '</div>' +
+                  '<div>' +
+                  '<div class="flex items-center justify-between mb-1.5">' +
+                  '<span class="amb-caption font-bold uppercase tracking-wider text-[#4D4C4C]">Vertical (9:16)</span>' +
+                  '<button type="button" data-action="open-thumb-lightbox" data-post-id="' + escapeHtml(p.Post_ID) + '" data-aspect="9:16" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-[#478B02]/12 text-[#478B02] hover:bg-[#478B02] hover:text-[#FEFEFE] border border-[#478B02]/40 transition cursor-pointer">&#x26F6; Fullscreen</button>' +
+                  '</div>' +
+                  renderThumbnailBox(p, p.Thumb_Vertical_URL, '9:16') +
+                  '</div></div>';
 
               const revFormHtml = !showRev
                 ? ''
@@ -1865,20 +2082,30 @@
             '<div><label class="block amb-caption font-bold text-[#4D4C4C] mb-1">YouTube Title &amp; Description *</label>' +
             '<textarea name="YT_Caption" rows="2" class="w-full px-3.5 py-2 rounded-lg border border-[#8C8F94] text-sm text-[#4D4C4C]">' + escapeHtml(p.YT_Caption) + '</textarea></div>' +
             '<div class="p-4 rounded-xl bg-[#F4F5F6] border border-[#8C8F94]/40 space-y-3">' +
-            '<div class="amb-caption font-bold uppercase text-[#4D4C4C]">Video &amp; Thumbnail Drive Links</div>' +
+            '<div class="amb-caption font-bold uppercase text-[#4D4C4C]">Video &amp; Thumbnail Drive Links + Previews</div>' +
             '<div><label class="block amb-caption text-[#4D4C4C] mb-1">Video Drive URL (' + escapeHtml(p.Video_Status) + ')</label>' +
             '<input name="Video_URL" type="text" value="' + escapeHtml(p.Video_URL) + '" class="w-full px-3 py-1.5 rounded border border-[#8C8F94] bg-[#FEFEFE] text-xs" /></div>' +
             '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
-            '<div><label class="block amb-caption text-[#4D4C4C] mb-1">16:9 Landscape Thumbnail URL</label>' +
-            '<input name="Thumb_Landscape_URL" type="text" value="' + escapeHtml(p.Thumb_Landscape_URL) + '" class="w-full px-3 py-1.5 rounded border border-[#8C8F94] bg-[#FEFEFE] text-xs" /></div>' +
-            '<div><label class="block amb-caption text-[#4D4C4C] mb-1">9:16 Vertical Thumbnail URL</label>' +
-            '<input name="Thumb_Vertical_URL" type="text" value="' + escapeHtml(p.Thumb_Vertical_URL) + '" class="w-full px-3 py-1.5 rounded border border-[#8C8F94] bg-[#FEFEFE] text-xs" /></div></div></div>';
+            '<div class="space-y-2">' +
+            '<div class="flex items-center justify-between"><label class="amb-caption font-semibold text-[#4D4C4C]">16:9 Landscape Thumbnail</label>' +
+            '<button type="button" data-action="preview-drawer-thumb" data-post-id="' + escapeHtml(p.Post_ID) + '" data-aspect="16:9" class="text-[11px] font-bold text-[#478B02] hover:underline cursor-pointer">&#x26F6; View Fullscreen</button></div>' +
+            '<input name="Thumb_Landscape_URL" type="text" value="' + escapeHtml(p.Thumb_Landscape_URL) + '" class="w-full px-3 py-1.5 rounded border border-[#8C8F94] bg-[#FEFEFE] text-xs" />' +
+            renderThumbnailBox(p, p.Thumb_Landscape_URL, '16:9') +
+            '</div>' +
+            '<div class="space-y-2">' +
+            '<div class="flex items-center justify-between"><label class="amb-caption font-semibold text-[#4D4C4C]">9:16 Vertical Thumbnail</label>' +
+            '<button type="button" data-action="preview-drawer-thumb" data-post-id="' + escapeHtml(p.Post_ID) + '" data-aspect="9:16" class="text-[11px] font-bold text-[#478B02] hover:underline cursor-pointer">&#x26F6; View Fullscreen</button></div>' +
+            '<input name="Thumb_Vertical_URL" type="text" value="' + escapeHtml(p.Thumb_Vertical_URL) + '" class="w-full px-3 py-1.5 rounded border border-[#8C8F94] bg-[#FEFEFE] text-xs" />' +
+            renderThumbnailBox(p, p.Thumb_Vertical_URL, '9:16') +
+            '</div></div></div>';
         } else {
           bodyHtml +=
             '<div class="p-4 rounded-xl bg-[#F4F5F6] border border-[#8C8F94]/50 space-y-2.5">' +
             '<div class="flex items-center justify-between">' +
             '<label class="amb-caption font-bold text-[#4D4C4C]">Edited Photo URLs (6–12 Photos, one per line)</label>' +
-            '<span id="drawerPhotoCountBadge" class="px-2.5 py-0.5 rounded-full amb-caption font-bold bg-[#478B02]/15 text-[#478B02]">' + photosCount + ' / 6–12 Photos</span></div>' +
+            '<div class="flex items-center gap-2">' +
+            (photosCount > 0 ? '<button type="button" data-action="open-lightbox" data-post-id="' + escapeHtml(p.Post_ID) + '" data-idx="0" class="amb-caption font-bold text-[#478B02] hover:underline cursor-pointer">&#x26F6; View Fullscreen</button>' : '') +
+            '<span id="drawerPhotoCountBadge" class="px-2.5 py-0.5 rounded-full amb-caption font-bold bg-[#478B02]/15 text-[#478B02]">' + photosCount + ' / 6–12 Photos</span></div></div>' +
             '<textarea id="drawerPhotoUrls" name="Photo_URLs" rows="4" class="w-full px-3 py-2 rounded-lg border border-[#8C8F94] bg-[#FEFEFE] text-xs font-mono text-[#4D4C4C]">' + escapeHtml(parsePhotoList(p.Photo_URLs).join('\n')) + '</textarea></div>' +
             '<div><label class="block amb-caption font-bold text-[#4D4C4C] mb-1">Facebook Caption * (Photo Post — FB &amp; IG Only)</label>' +
             '<textarea name="FB_Caption" rows="3" class="w-full px-3.5 py-2 rounded-lg border border-[#8C8F94] text-sm text-[#4D4C4C]">' + escapeHtml(p.FB_Caption) + '</textarea></div>' +
@@ -1935,7 +2162,7 @@
       }
 
       // -----------------------------------------------------------------------
-      // 11. PHOTO MODAL LIVE COUNTER & LIGHTBOX CONTROLLER
+      // 11. PHOTO MODAL LIVE COUNTER & FULL-RESOLUTION LIGHTBOX INSPECTOR
       // -----------------------------------------------------------------------
       function updatePhotoModalCounter() {
         const input = document.getElementById('photoUrlsInput');
@@ -1955,11 +2182,207 @@
           .map(function (u, i) {
             return (
               '<div class="relative h-12 rounded-lg overflow-hidden border border-[#8C8F94]/40">' +
-              renderPhotoVisual(u, 'w-full h-full border-0 rounded-none') +
+              renderPhotoVisual(u, 'w-full h-full object-cover border-0 rounded-none') +
               '<span class="absolute bottom-0.5 right-0.5 px-1 rounded bg-[#2B2A2A]/85 text-[#FEFEFE] text-[9px] font-bold">' + (i + 1) + '</span></div>'
             );
           })
           .join('');
+      }
+
+      // Renders YT Timestamp (16:9) or IG Reels / YT Shorts UI Safe-Zone Guides for Kaleb's inspection
+      function renderSafeZoneOverlay(aspect) {
+        if (aspect === '9:16') {
+          return (
+            '<div class="absolute inset-0 pointer-events-none z-20 flex flex-col justify-between overflow-hidden rounded-xl border-2 border-[#73B134]/80">' +
+            '<!-- Top 14% Reels / Shorts Header Exclusion Zone -->' +
+            '<div class="h-[14%] w-full bg-[#C83E37]/25 border-b-2 border-dashed border-[#FEFEFE]/80 flex items-center justify-center">' +
+            '<span class="px-2.5 py-1 rounded bg-[#2B2A2A]/90 text-[#FEFEFE] text-[11px] font-bold uppercase tracking-wider">Top UI Zone (Reels / Shorts Camera &amp; Status)</span>' +
+            '</div>' +
+            '<!-- Middle Area + Right Action Icons Column -->' +
+            '<div class="flex-1 relative">' +
+            '<div class="absolute inset-y-4 right-0 w-[18%] bg-[#D97706]/25 border-l-2 border-dashed border-[#FEFEFE]/80 flex items-center justify-center p-1">' +
+            '<span class="px-1.5 py-1 rounded bg-[#2B2A2A]/90 text-[#FEFEFE] text-[10px] font-bold uppercase text-center leading-tight">Right Icons<br/>(Like/Share)</span>' +
+            '</div>' +
+            '<div class="absolute top-3 left-3 px-2.5 py-1 rounded bg-[#478B02]/90 text-[#FEFEFE] text-[11px] font-bold uppercase tracking-wider">&#10003; Clear 9:16 Title Safe Zone</div>' +
+            '</div>' +
+            '<!-- Bottom 22% Caption & Audio Track Overlay Zone -->' +
+            '<div class="h-[22%] w-full bg-[#C83E37]/25 border-t-2 border-dashed border-[#FEFEFE]/80 flex items-center justify-center">' +
+            '<span class="px-2.5 py-1 rounded bg-[#2B2A2A]/90 text-[#FEFEFE] text-[11px] font-bold uppercase tracking-wider">Bottom UI Zone (Handle, Caption &amp; Audio Bar)</span>' +
+            '</div>' +
+            '</div>'
+          );
+        }
+
+        // 16:9 YouTube Timestamp & Progress Bar Safe-Zone Overlay
+        return (
+          '<div class="absolute inset-0 pointer-events-none z-20 overflow-hidden rounded-xl border-2 border-[#73B134]/80">' +
+          '<div class="absolute top-3 left-3 px-2.5 py-1 rounded bg-[#478B02]/90 text-[#FEFEFE] text-[11px] font-bold uppercase tracking-wider">&#10003; 16:9 Safe Zone Active</div>' +
+          '<!-- Bottom-Right YouTube Duration Timestamp Exclusion Box -->' +
+          '<div class="absolute bottom-3 right-3 px-4 py-2 rounded-lg bg-[#C83E37]/85 border-2 border-dashed border-[#FEFEFE] text-[#FEFEFE] font-mono text-sm font-bold shadow-lg">' +
+          '12:48 &bull; YT Timestamp Zone' +
+          '</div>' +
+          '<!-- Bottom Progress Scrubber Strip -->' +
+          '<div class="absolute bottom-0 inset-x-0 h-1.5 bg-[#C83E37]/80"></div>' +
+          '</div>'
+        );
+      }
+
+      // Unified Lightbox Renderer for Both High-Res Thumbnails (16:9 & 9:16) and Photo Carousels (6-12)
+      function renderLightboxView() {
+        const lb = state.lightbox;
+        const post = state.posts.find((p) => p.Post_ID === lb.postId);
+        if (!post) return;
+
+        const formatBar = document.getElementById('lightboxFormatBar');
+        const safeBtn = document.getElementById('lbBtnSafeZone');
+        const safeLabel = document.getElementById('lbSafeZoneLabel');
+        const zoomLabel = document.getElementById('lbZoomLabel');
+        const extLink = document.getElementById('lbExternalLink');
+        const viewport = document.getElementById('lightboxViewport');
+        const stage = document.getElementById('lightboxStage');
+        const prevBtn = document.getElementById('lbPrevBtn');
+        const nextBtn = document.getElementById('lbNextBtn');
+
+        // Configure viewport alignment so 100% zoom allows smooth scrolling from top-left without clipping
+        if (lb.zoom100) {
+          viewport.className = 'flex-1 overflow-auto flex items-start justify-start p-4 sm:p-8 select-none';
+          zoomLabel.textContent = 'Fit to Screen';
+        } else {
+          viewport.className = 'flex-1 overflow-auto flex items-center justify-center p-4 sm:p-6 select-none';
+          zoomLabel.textContent = '100% Zoom';
+        }
+
+        if (lb.mode === 'thumb') {
+          const urls = lb.overrideUrls || {
+            '16:9': post.Thumb_Landscape_URL || '',
+            '9:16': post.Thumb_Vertical_URL || '',
+          };
+          const currentUrl = urls[lb.aspect] || '';
+          const is16x9 = lb.aspect === '16:9';
+
+          document.getElementById('lightboxMeta').textContent =
+            post.Post_ID + ' • FULL-RESOLUTION THUMBNAIL INSPECTOR • ' + (is16x9 ? '16:9 LANDSCAPE (1920×1080)' : '9:16 VERTICAL (1080×1920)');
+          document.getElementById('lightboxTitle').textContent = post.Title;
+          document.getElementById('lightboxCounter').textContent =
+            (is16x9 ? 'Viewing 16:9 Landscape Thumbnail' : 'Viewing 9:16 Vertical Thumbnail') +
+            (lb.zoom100 ? ' • 100% Pixel Scale (Scroll to Pan)' : ' • Fit to Viewport');
+
+          // Show Format Switcher & Safe-Zone Guide
+          formatBar.classList.remove('hidden');
+          formatBar.classList.add('inline-flex');
+          safeBtn.classList.remove('hidden');
+          safeBtn.classList.add('inline-flex');
+          safeLabel.textContent = lb.showSafeZone ? 'Safe Zone Guide: On' : 'Safe Zone Guide: Off';
+          safeBtn.className =
+            'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg amb-caption font-bold border transition cursor-pointer ' +
+            (lb.showSafeZone
+              ? 'border-[#73B134] bg-[#478B02] text-[#FEFEFE]'
+              : 'border-[#8C8F94]/50 bg-[#4D4C4C] text-[#FEFEFE] hover:border-[#73B134]');
+
+          // Highlight active aspect button
+          const btn16 = document.getElementById('lbBtn16x9');
+          const btn9 = document.getElementById('lbBtn9x16');
+          btn16.className =
+            'px-3 py-1.5 rounded-lg amb-caption font-bold uppercase tracking-wider transition cursor-pointer ' +
+            (is16x9 ? 'bg-[#478B02] text-[#FEFEFE] shadow' : 'text-[#8C8F94] hover:text-[#FEFEFE]');
+          btn9.className =
+            'px-3 py-1.5 rounded-lg amb-caption font-bold uppercase tracking-wider transition cursor-pointer ' +
+            (!is16x9 ? 'bg-[#478B02] text-[#FEFEFE] shadow' : 'text-[#8C8F94] hover:text-[#FEFEFE]');
+
+          prevBtn.innerHTML = '&larr; Switch to ' + (is16x9 ? '9:16 Vertical' : '16:9 Landscape');
+          nextBtn.innerHTML = 'Switch to ' + (is16x9 ? '9:16 Vertical' : '16:9 Landscape') + ' &rarr;';
+
+          // External Original File Link
+          const mediaInfo = getHighResMediaUrls(currentUrl);
+          if (mediaInfo.originalUrl) {
+            extLink.href = mediaInfo.originalUrl;
+            extLink.classList.remove('hidden');
+            extLink.classList.add('inline-flex');
+          } else {
+            extLink.classList.add('hidden');
+            extLink.classList.remove('inline-flex');
+          }
+
+          if (!currentUrl) {
+            stage.innerHTML =
+              '<div class="p-12 rounded-2xl border-2 border-dashed border-[#8C8F94]/50 bg-[#2B2A2A] text-center space-y-2 max-w-md">' +
+              '<p class="amb-h3 text-[#FEFEFE]">' + (is16x9 ? '16:9 Landscape' : '9:16 Vertical') + ' URL Not Provided Yet</p>' +
+              '<p class="amb-caption text-[#8C8F94]">Use the switcher above to inspect the other format or paste a Google Drive link.</p></div>';
+          } else if (String(currentUrl).indexOf('demo://') === 0) {
+            const sizeCls = lb.zoom100
+              ? (is16x9 ? 'w-[1920px] h-[1080px] max-w-none' : 'w-[1080px] h-[1920px] max-w-none') + ' rounded-xl shadow-2xl border border-[#4D4C4C]'
+              : (is16x9 ? 'w-[90vw] max-w-[1360px] max-h-[76vh] aspect-video' : 'h-[76vh] max-h-[860px] aspect-[9/16]') + ' rounded-xl shadow-2xl border border-[#4D4C4C]';
+            stage.innerHTML =
+              '<div class="relative inline-block">' +
+              renderAmbThumbSvgHiRes(post, lb.aspect, sizeCls) +
+              (lb.showSafeZone ? renderSafeZoneOverlay(lb.aspect) : '') +
+              '</div>';
+          } else {
+            const imgCls = lb.zoom100
+              ? 'max-w-none w-auto h-auto rounded-xl shadow-2xl border border-[#4D4C4C] bg-[#2B2A2A]'
+              : 'max-w-[92vw] max-h-[76vh] w-auto h-auto object-contain rounded-xl shadow-2xl border border-[#4D4C4C] bg-[#2B2A2A]';
+            stage.innerHTML =
+              '<div class="relative inline-block">' +
+              '<img src="' + escapeHtml(mediaInfo.hiResSrc) + '" alt="Full Resolution Thumbnail" class="' + imgCls + '" ' +
+              'onerror="if(!this.dataset.fbk){this.dataset.fbk=1;this.src=\'' + escapeHtml(mediaInfo.fallbackSrc) + '\';}else{this.src=\'https://placehold.co/1920x1080/2B2A2A/FEFEFE?text=Unable+to+Load+Drive+Thumbnail\';}" />' +
+              (lb.showSafeZone ? renderSafeZoneOverlay(lb.aspect) : '') +
+              '</div>';
+          }
+          showOverlayModal('lightboxModal', true);
+          return;
+        }
+
+        // Photo Carousel Mode (6-12 Photos)
+        const photos = parsePhotoList(post.Photo_URLs);
+        if (!photos.length) return;
+        const safeIdx = ((lb.index % photos.length) + photos.length) % photos.length;
+        lb.index = safeIdx;
+
+        formatBar.classList.add('hidden');
+        formatBar.classList.remove('inline-flex');
+        safeBtn.classList.add('hidden');
+        safeBtn.classList.remove('inline-flex');
+
+        const currentPhotoUrl = photos[safeIdx];
+        const photoMedia = getHighResMediaUrls(currentPhotoUrl);
+        if (photoMedia.originalUrl) {
+          extLink.href = photoMedia.originalUrl;
+          extLink.classList.remove('hidden');
+          extLink.classList.add('inline-flex');
+        } else {
+          extLink.classList.add('hidden');
+          extLink.classList.remove('inline-flex');
+        }
+
+        document.getElementById('lightboxMeta').textContent = post.Post_ID + ' • PHOTO CAROUSEL FULL-RESOLUTION INSPECTOR';
+        document.getElementById('lightboxTitle').textContent = post.Title;
+        document.getElementById('lightboxCounter').textContent =
+          'Photo ' + (safeIdx + 1) + ' of ' + photos.length + (lb.zoom100 ? ' • 100% Pixel Scale' : ' • Fit to Viewport');
+        prevBtn.innerHTML = '&larr; Previous Photo';
+        nextBtn.innerHTML = 'Next Photo &rarr;';
+
+        const photoSizeCls = lb.zoom100
+          ? 'w-[1400px] max-w-none h-auto rounded-xl shadow-2xl border border-[#4D4C4C]'
+          : 'max-w-[92vw] max-h-[76vh] w-auto h-auto object-contain rounded-xl shadow-2xl border border-[#4D4C4C]';
+
+        if (String(currentPhotoUrl).indexOf('demo://photo/') === 0) {
+          const svgBoxCls = lb.zoom100 ? 'w-[1200px] h-[800px]' : 'w-[86vw] max-w-[1080px] max-h-[75vh] aspect-[3/2]';
+          stage.innerHTML = '<div class="rounded-xl overflow-hidden shadow-2xl border border-[#4D4C4C] ' + svgBoxCls + '">' + renderDemoPhotoSvg(currentPhotoUrl, 'w-full h-full') + '</div>';
+        } else {
+          stage.innerHTML = renderPhotoVisual(currentPhotoUrl, photoSizeCls, true);
+        }
+        showOverlayModal('lightboxModal', true);
+      }
+
+      function openThumbnailLightbox(postId, aspect, overrideUrls) {
+        const post = state.posts.find((p) => p.Post_ID === postId);
+        if (!post) return;
+        state.lightbox.mode = 'thumb';
+        state.lightbox.postId = postId;
+        state.lightbox.aspect = aspect === '9:16' ? '9:16' : '16:9';
+        state.lightbox.zoom100 = false;
+        state.lightbox.overrideUrls = overrideUrls || null;
+        renderLightboxView();
       }
 
       function openLightbox(postId, idx) {
@@ -1967,20 +2390,31 @@
         if (!post) return;
         const photos = parsePhotoList(post.Photo_URLs);
         if (!photos.length) return;
-        const safeIdx = ((idx % photos.length) + photos.length) % photos.length;
-        state.lightbox = { postId: postId, index: safeIdx };
+        state.lightbox.mode = 'photo';
+        state.lightbox.postId = postId;
+        state.lightbox.index = ((idx % photos.length) + photos.length) % photos.length;
+        state.lightbox.zoom100 = false;
+        state.lightbox.overrideUrls = null;
+        renderLightboxView();
+      }
 
-        document.getElementById('lightboxMeta').textContent = post.Post_ID + ' • PHOTO CAROUSEL';
-        document.getElementById('lightboxTitle').textContent = post.Title;
-        document.getElementById('lightboxCounter').textContent = 'Photo ' + (safeIdx + 1) + ' of ' + photos.length;
-        document.getElementById('lightboxStage').innerHTML = renderPhotoVisual(photos[safeIdx], 'w-full max-h-[62vh] rounded-xl');
-        showOverlayModal('lightboxModal', true);
+      function closeLightboxInspector() {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(function () {});
+        }
+        showOverlayModal('lightboxModal', false);
       }
 
       // -----------------------------------------------------------------------
       // 12. UNIFIED EVENT DELEGATION (100% CLICK, SUBMIT & INPUT COVERAGE)
       // -----------------------------------------------------------------------
       document.addEventListener('click', async function (e) {
+        // Close Lightbox if user clicks directly on the dark backdrop surrounding the image
+        if (e.target.getAttribute && e.target.getAttribute('data-action') === 'lightbox-backdrop') {
+          closeLightboxInspector();
+          return;
+        }
+
         // Brand Logo Home Click
         const logo = e.target.closest('#brandLogoLink');
         if (logo) {
@@ -2214,18 +2648,99 @@
             break;
           }
 
+          case 'open-thumb-lightbox': {
+            e.stopPropagation();
+            openThumbnailLightbox(postId, trigger.getAttribute('data-aspect') || '16:9', null);
+            break;
+          }
+
+          case 'preview-form-thumb': {
+            e.stopPropagation();
+            const form = trigger.closest('form');
+            const landVal = form ? form.querySelector('input[name="landscapeUrl"]').value.trim() : '';
+            const vertVal = form ? form.querySelector('input[name="verticalUrl"]').value.trim() : '';
+            const targetAspect = trigger.getAttribute('data-aspect') || '16:9';
+            if ((targetAspect === '16:9' && !landVal) || (targetAspect === '9:16' && !vertVal)) {
+              showToast('Paste a Google Drive link (or click "+ Fill Sample Demo Links") first to inspect fullscreen.', 'info');
+              break;
+            }
+            openThumbnailLightbox(postId, targetAspect, { '16:9': landVal, '9:16': vertVal });
+            break;
+          }
+
+          case 'preview-drawer-thumb': {
+            e.stopPropagation();
+            const dForm = document.getElementById('drawerEditForm');
+            const landVal = dForm ? dForm.querySelector('input[name="Thumb_Landscape_URL"]').value.trim() : '';
+            const vertVal = dForm ? dForm.querySelector('input[name="Thumb_Vertical_URL"]').value.trim() : '';
+            const targetAspect = trigger.getAttribute('data-aspect') || '16:9';
+            if ((targetAspect === '16:9' && !landVal) || (targetAspect === '9:16' && !vertVal)) {
+              showToast('No ' + targetAspect + ' thumbnail URL entered yet.', 'info');
+              break;
+            }
+            openThumbnailLightbox(postId, targetAspect, { '16:9': landVal, '9:16': vertVal });
+            break;
+          }
+
+          case 'switch-lightbox-aspect': {
+            state.lightbox.aspect = trigger.getAttribute('data-aspect') === '9:16' ? '9:16' : '16:9';
+            state.lightbox.zoom100 = false;
+            renderLightboxView();
+            break;
+          }
+
+          case 'toggle-lightbox-zoom': {
+            state.lightbox.zoom100 = !state.lightbox.zoom100;
+            renderLightboxView();
+            break;
+          }
+
+          case 'toggle-lightbox-safezone': {
+            state.lightbox.showSafeZone = !state.lightbox.showSafeZone;
+            renderLightboxView();
+            break;
+          }
+
+          case 'native-fullscreen': {
+            const modalEl = document.getElementById('lightboxModal');
+            if (!document.fullscreenElement) {
+              if (modalEl && modalEl.requestFullscreen) {
+                modalEl.requestFullscreen().catch(function () {
+                  showToast('Browser blocked native fullscreen — maximize window instead.', 'info');
+                });
+              }
+            } else if (document.exitFullscreen) {
+              document.exitFullscreen().catch(function () {});
+            }
+            break;
+          }
+
           case 'close-lightbox': {
-            showOverlayModal('lightboxModal', false);
+            closeLightboxInspector();
             break;
           }
 
           case 'lightbox-prev': {
-            if (state.lightbox.postId) openLightbox(state.lightbox.postId, state.lightbox.index - 1);
+            if (!state.lightbox.postId) break;
+            if (state.lightbox.mode === 'thumb') {
+              state.lightbox.aspect = state.lightbox.aspect === '16:9' ? '9:16' : '16:9';
+              state.lightbox.zoom100 = false;
+              renderLightboxView();
+            } else {
+              openLightbox(state.lightbox.postId, state.lightbox.index - 1);
+            }
             break;
           }
 
           case 'lightbox-next': {
-            if (state.lightbox.postId) openLightbox(state.lightbox.postId, state.lightbox.index + 1);
+            if (!state.lightbox.postId) break;
+            if (state.lightbox.mode === 'thumb') {
+              state.lightbox.aspect = state.lightbox.aspect === '16:9' ? '9:16' : '16:9';
+              state.lightbox.zoom100 = false;
+              renderLightboxView();
+            } else {
+              openLightbox(state.lightbox.postId, state.lightbox.index + 1);
+            }
             break;
           }
 
@@ -2537,12 +3052,42 @@
       });
 
       document.addEventListener('keydown', function (e) {
+        const lbModal = document.getElementById('lightboxModal');
+        const lbOpen = lbModal && !lbModal.classList.contains('hidden');
+
         if (e.key === 'Escape') {
+          if (lbOpen) {
+            closeLightboxInspector();
+            return;
+          }
           closePostDrawer();
           showOverlayModal('submitVideoModal', false);
           showOverlayModal('newPhotoModal', false);
           showOverlayModal('apiModal', false);
-          showOverlayModal('lightboxModal', false);
+          return;
+        }
+
+        // Left / Right keyboard navigation inside Fullscreen Lightbox
+        if (lbOpen && state.lightbox.postId) {
+          if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            if (state.lightbox.mode === 'thumb') {
+              state.lightbox.aspect = state.lightbox.aspect === '16:9' ? '9:16' : '16:9';
+              state.lightbox.zoom100 = false;
+              renderLightboxView();
+            } else {
+              openLightbox(state.lightbox.postId, state.lightbox.index - 1);
+            }
+          } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            if (state.lightbox.mode === 'thumb') {
+              state.lightbox.aspect = state.lightbox.aspect === '16:9' ? '9:16' : '16:9';
+              state.lightbox.zoom100 = false;
+              renderLightboxView();
+            } else {
+              openLightbox(state.lightbox.postId, state.lightbox.index + 1);
+            }
+          }
         }
       });
 
