@@ -134,6 +134,14 @@
       background: var(--steel-grey);
       border-radius: 9999px;
     }
+
+    /* Auto-Expanding Textarea Styling for Captions, Briefs & Notes */
+    textarea {
+      overflow-y: hidden;
+      resize: vertical;
+      min-height: 96px;
+      line-height: 1.55;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-[#73B134]/25 selection:text-[#4D4C4C]">
@@ -313,7 +321,7 @@
   <!-- ==================== SLIDE-OVER CAMPAIGN EDITOR DRAWER ==================== -->
   <!-- Note: pointer-events-none when hidden guarantees zero invisible click blocking -->
   <div id="drawerBackdrop" data-action="close-drawer" class="fixed inset-0 bg-[#2B2A2A]/65 z-40 hidden pointer-events-none transition-opacity"></div>
-  <aside id="briefDrawer" class="fixed inset-y-0 right-0 max-w-2xl w-full bg-[#FEFEFE] shadow-2xl z-50 hidden pointer-events-none flex-col border-l border-[#8C8F94]/40">
+  <aside id="briefDrawer" class="fixed inset-y-0 right-0 max-w-3xl w-full bg-[#FEFEFE] shadow-2xl z-50 hidden pointer-events-none flex-col border-l border-[#8C8F94]/40">
     <div class="px-6 py-4 bg-[#2B2A2A] text-[#FEFEFE] border-b border-[#4D4C4C] flex items-center justify-between gap-3">
       <div class="min-w-0">
         <span id="drawerPostMeta" class="amb-emphasis-sm text-[#73B134] block truncate"></span>
@@ -520,6 +528,108 @@
     </div>
   </div>
 
+  <!-- ==================== DELETE PROJECT CONFIRMATION MODAL (SMM & MARKETING MANAGER) ==================== -->
+  <div id="deleteConfirmModal" class="fixed inset-0 bg-[#2B2A2A]/80 z-50 hidden pointer-events-none items-center justify-center p-4">
+    <div class="bg-[#FEFEFE] rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-[#C83E37]/50">
+      <div class="px-6 py-4 bg-[#2B2A2A] text-[#FEFEFE] border-b border-[#4D4C4C] flex items-center justify-between gap-3">
+        <div>
+          <span class="amb-emphasis-sm text-[#C83E37] block">CONFIRM DELETION</span>
+          <h3 class="amb-h3 text-[#FEFEFE]">DELETE PROJECT FROM PORTAL?</h3>
+        </div>
+        <button data-action="close-delete-modal" type="button" class="p-1.5 rounded-lg text-[#8C8F94] hover:text-[#FEFEFE] hover:bg-[#4D4C4C] cursor-pointer" aria-label="Close confirmation">
+          <svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div class="p-4 rounded-xl bg-[#C83E37]/10 border border-[#C83E37]/40 space-y-1">
+          <span id="deleteConfirmPostMeta" class="amb-emphasis-sm text-[#C83E37] block"></span>
+          <p id="deleteConfirmPostTitle" class="amb-h3 text-[#4D4C4C]"></p>
+        </div>
+        <p class="amb-body text-[#4D4C4C]">
+          Are you sure you want to permanently remove this project from the queue and Content Calendar? This action cannot be undone.
+        </p>
+        <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-[#8C8F94]/30">
+          <button data-action="close-delete-modal" type="button" class="px-4 py-2.5 rounded-xl amb-caption font-bold text-[#4D4C4C] border border-[#8C8F94]/50 hover:bg-[#F4F5F6] cursor-pointer">
+            Cancel
+          </button>
+          <button data-action="confirm-delete-post" type="button" class="px-5 py-2.5 rounded-xl amb-caption font-bold uppercase tracking-wider bg-[#C83E37] text-[#FEFEFE] hover:bg-[#C83E37]/90 shadow-sm cursor-pointer">
+            Yes, Delete Project
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== UNAPPROVE WITH NOTES MODAL (MARKETING MANAGER KALEB) ==================== -->
+  <div id="unapproveModal" class="fixed inset-0 bg-[#2B2A2A]/80 z-50 hidden pointer-events-none items-center justify-center p-4">
+    <div class="bg-[#FEFEFE] rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-[#D97706]/50 max-h-[92vh] flex flex-col">
+      <div class="px-6 py-4 bg-[#2B2A2A] text-[#FEFEFE] border-b border-[#4D4C4C] flex items-center justify-between gap-3">
+        <div>
+          <span class="amb-emphasis-sm text-[#D97706] block">MARKETING MANAGER &bull; REVOKE APPROVAL</span>
+          <h3 class="amb-h3 text-[#FEFEFE]">UNAPPROVE PROJECT WITH NOTES</h3>
+        </div>
+        <button data-action="close-unapprove-modal" type="button" class="p-1.5 rounded-lg text-[#8C8F94] hover:text-[#FEFEFE] hover:bg-[#4D4C4C] cursor-pointer" aria-label="Close modal">
+          <svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="unapproveForm" class="p-6 space-y-4 overflow-y-auto">
+        <div class="p-3.5 rounded-xl bg-[#F4F5F6] border border-[#8C8F94]/40">
+          <span id="unapprovePostMeta" class="amb-emphasis-sm text-[#478B02] block"></span>
+          <p id="unapprovePostTitle" class="amb-h3 text-[#4D4C4C] mt-0.5"></p>
+        </div>
+
+        <div class="space-y-2.5">
+          <label class="block amb-caption font-bold text-[#4D4C4C] uppercase tracking-wider">Where should this unapproved post go?</label>
+          <label class="flex items-start gap-2.5 p-3 rounded-xl border border-[#8C8F94]/50 bg-[#FEFEFE] cursor-pointer hover:border-[#478B02]">
+            <input type="radio" name="unapproveDestination" value="revision" checked class="mt-0.5 w-4 h-4 accent-[#C83E37]" />
+            <span class="amb-caption text-[#4D4C4C]">
+              <strong class="block text-[#2B2A2A]">Route Back to Team for Revisions (Changes Requested)</strong>
+              Removes publish approval and sends your notes directly to the responsible team member(s).
+            </span>
+          </label>
+          <label class="flex items-start gap-2.5 p-3 rounded-xl border border-[#8C8F94]/50 bg-[#FEFEFE] cursor-pointer hover:border-[#478B02]">
+            <input type="radio" name="unapproveDestination" value="queue" class="mt-0.5 w-4 h-4 accent-[#D97706]" />
+            <span class="amb-caption text-[#4D4C4C]">
+              <strong class="block text-[#2B2A2A]">Return to Kaleb's Pending Approval Queue</strong>
+              Holds the post from publishing and places it back into your review queue with your notes attached.
+            </span>
+          </label>
+        </div>
+
+        <!-- Shown dynamically for Video posts when "Route Back to Team" is selected -->
+        <div id="unapproveVideoTargetsBox" class="p-3.5 rounded-xl bg-[#C83E37]/10 border border-[#C83E37]/35 space-y-2">
+          <span class="amb-caption font-bold uppercase tracking-wider text-[#C83E37] block">Select Revision Target(s):</span>
+          <div class="flex flex-wrap gap-4">
+            <label class="inline-flex items-center gap-2 amb-caption font-bold text-[#4D4C4C] cursor-pointer">
+              <input type="checkbox" id="unappCopy" checked class="w-4 h-4 accent-[#C83E37]" />
+              <span>Copy / Title (Andrew)</span>
+            </label>
+            <label class="inline-flex items-center gap-2 amb-caption font-bold text-[#4D4C4C] cursor-pointer">
+              <input type="checkbox" id="unappThumb" class="w-4 h-4 accent-[#C83E37]" />
+              <span>Thumbnails (Aiko)</span>
+            </label>
+            <label class="inline-flex items-center gap-2 amb-caption font-bold text-[#4D4C4C] cursor-pointer">
+              <input type="checkbox" id="unappVideo" class="w-4 h-4 accent-[#C83E37]" />
+              <span>Video Cut (Erica)</span>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <label for="unapproveNotesInput" class="block amb-caption font-bold text-[#4D4C4C] mb-1">Unapproval Notes / Reason *</label>
+          <textarea id="unapproveNotesInput" rows="3" required placeholder="Explain why approval was revoked and what needs to be adjusted before publishing..." class="w-full px-3.5 py-2.5 rounded-xl border border-[#8C8F94] text-sm text-[#4D4C4C] focus:outline-none focus:ring-2 focus:ring-[#D97706]"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-[#8C8F94]/30">
+          <button data-action="close-unapprove-modal" type="button" class="px-4 py-2.5 rounded-xl amb-caption font-bold text-[#4D4C4C] hover:bg-[#F4F5F6] cursor-pointer">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl amb-caption font-bold uppercase tracking-wider bg-[#D97706] text-[#FEFEFE] hover:bg-[#C83E37] shadow-sm transition cursor-pointer">
+            Confirm Unapprove &rarr;
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
@@ -600,6 +710,10 @@
         typeFilter: 'All',        // 'All' | 'Video' | 'Photo'
         statusFilter: 'All',      // 'All' | 'In Production' | 'Pending Approval' | 'Changes Requested' | 'Approved' | 'Posted'
         searchQuery: '',
+        calendarMode: 'month',    // 'month' | 'week'
+        calendarCursor: new Date(), // Anchored to current real-world date
+        pendingDeletePostId: null,
+        pendingUnapprovePostId: null,
         token: '',                // Supplied via Login Portal Password (PORTAL_TOKEN)
         isDemoMode: false,        // Only true if explicitly previewing offline
         drawerPostId: null,
@@ -645,9 +759,40 @@
         return new Date(Date.now() - h * 3600 * 1000).toISOString();
       }
 
+      // Timezone-safe local YYYY-MM-DD helpers so calendar dates never shift across UTC boundaries
+      function formatLocalYMD(dateObj) {
+        const d = dateObj instanceof Date && !isNaN(dateObj) ? dateObj : new Date();
+        const yr = d.getFullYear();
+        const mo = String(d.getMonth() + 1).padStart(2, '0');
+        const da = String(d.getDate()).padStart(2, '0');
+        return yr + '-' + mo + '-' + da;
+      }
+
+      function parseLocalYMD(ymd) {
+        const m = String(ymd || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (!m) return null;
+        return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      }
+
       function todayPlusDays(days) {
-        const d = new Date(Date.now() + days * 86400 * 1000);
-        return d.toISOString().slice(0, 10);
+        const now = new Date();
+        const target = new Date(now.getFullYear(), now.getMonth(), now.getDate() + Number(days || 0));
+        return formatLocalYMD(target);
+      }
+
+      // Automatically expands any textarea to fit pasted or typed multi-line content
+      function autoResizeTextarea(ta) {
+        if (!ta || ta.tagName !== 'TEXTAREA') return;
+        ta.style.height = 'auto';
+        const minH = Number(ta.getAttribute('data-min-h') || 96);
+        ta.style.height = Math.max(ta.scrollHeight + 2, minH) + 'px';
+      }
+
+      function refreshAllTextareas(root) {
+        const scope = root || document;
+        requestAnimationFrame(function () {
+          scope.querySelectorAll('textarea').forEach(autoResizeTextarea);
+        });
       }
 
       // -----------------------------------------------------------------------
@@ -1002,10 +1147,61 @@
         if (show) {
           el.classList.remove('hidden', 'pointer-events-none');
           el.classList.add('flex');
+          refreshAllTextareas(el);
         } else {
           el.classList.add('hidden', 'pointer-events-none');
           el.classList.remove('flex');
         }
+      }
+
+      function openDeleteConfirmModal(postId) {
+        if (!state.currentUser || !state.currentUser.canEditAll) {
+          showToast('Only the Social Media Manager and Marketing Manager can delete projects.', 'error');
+          return;
+        }
+        const post = state.posts.find((p) => p.Post_ID === postId);
+        if (!post) return;
+        state.pendingDeletePostId = postId;
+        document.getElementById('deleteConfirmPostMeta').textContent =
+          post.Post_ID + ' • ' + post.Content_Type.toUpperCase() + ' • ' + getDisplayStatus(post).toUpperCase();
+        document.getElementById('deleteConfirmPostTitle').textContent = post.Title || 'Untitled Project';
+        showOverlayModal('deleteConfirmModal', true);
+      }
+
+      function closeDeleteConfirmModal() {
+        state.pendingDeletePostId = null;
+        showOverlayModal('deleteConfirmModal', false);
+      }
+
+      function syncUnapproveTargetsVisibility() {
+        const post = state.posts.find((p) => p.Post_ID === state.pendingUnapprovePostId);
+        const box = document.getElementById('unapproveVideoTargetsBox');
+        if (!box || !post) return;
+        const selectedDest = document.querySelector('input[name="unapproveDestination"]:checked');
+        const isRevision = !selectedDest || selectedDest.value === 'revision';
+        box.classList.toggle('hidden', !(post.Content_Type === 'Video' && isRevision));
+      }
+
+      function openUnapproveModal(postId) {
+        if (!state.currentUser || state.currentUser.workspaceTab !== 'kaleb') {
+          showToast('Only Marketing Manager Kaleb can unapprove approved campaigns.', 'error');
+          return;
+        }
+        const post = state.posts.find((p) => p.Post_ID === postId);
+        if (!post) return;
+        state.pendingUnapprovePostId = postId;
+        document.getElementById('unapproveForm').reset();
+        document.getElementById('unapprovePostMeta').textContent =
+          post.Post_ID + ' • ' + post.Content_Type.toUpperCase() + ' • CURRENTLY APPROVED';
+        document.getElementById('unapprovePostTitle').textContent = post.Title || 'Untitled Project';
+        document.getElementById('unapproveNotesInput').value = '';
+        syncUnapproveTargetsVisibility();
+        showOverlayModal('unapproveModal', true);
+      }
+
+      function closeUnapproveModal() {
+        state.pendingUnapprovePostId = null;
+        showOverlayModal('unapproveModal', false);
       }
 
       function showToast(message, type) {
@@ -1413,7 +1609,9 @@
         state.currentUser = member;
         state.token = token;
         state.isDemoMode = Boolean(isDemo);
-        state.posts = postsList.map(normalizePost);
+        state.posts = postsList
+          .map(normalizePost)
+          .filter((p) => String(p.Master_Status || '').trim() !== 'Deleted');
 
         // Determine initial tab: strictly enforced to [workspaceTab, 'all', 'performance'], defaulting to workspaceTab
         let initialTab = member.workspaceTab;
@@ -1448,6 +1646,8 @@
         state.posts = [];
         closePostDrawer();
         closeLightboxInspector();
+        closeDeleteConfirmModal();
+        closeUnapproveModal();
         showOverlayModal('submitVideoModal', false);
         showOverlayModal('newPhotoModal', false);
 
@@ -1522,7 +1722,9 @@
           try {
             saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.DEMO_POSTS) || 'null');
           } catch (_) { saved = null; }
-          state.posts = (Array.isArray(saved) && saved.length ? saved : getInitialDemoPosts()).map(normalizePost);
+          state.posts = (Array.isArray(saved) && saved.length ? saved : getInitialDemoPosts())
+            .map(normalizePost)
+            .filter((p) => String(p.Master_Status || '').trim() !== 'Deleted');
           syncHeaderAuthUI();
           renderApp();
           showToast('Refreshed preview data.', 'info');
@@ -1541,11 +1743,55 @@
             }
             throw new Error(json.error);
           }
-          state.posts = (Array.isArray(json.data) ? json.data : []).map(normalizePost);
+          state.posts = (Array.isArray(json.data) ? json.data : [])
+            .map(normalizePost)
+            .filter((p) => String(p.Master_Status || '').trim() !== 'Deleted');
           syncHeaderAuthUI();
           showToast('Synced latest records from Google Sheets!', 'success');
         } catch (err) {
           showToast('Sync error: ' + err.message, 'error');
+        } finally {
+          setLoading(false);
+          renderApp();
+        }
+      }
+
+      async function deletePostRecord(postId) {
+        if (!state.currentUser || !state.currentUser.canEditAll || !postId) return;
+
+        state.posts = state.posts.filter((p) => p.Post_ID !== postId);
+        if (state.drawerPostId === postId) {
+          closePostDrawer();
+        }
+
+        if (state.isDemoMode) {
+          persistDemo();
+          renderApp();
+          showToast(postId + ' permanently deleted.', 'info');
+          return;
+        }
+
+        setLoading(true);
+        try {
+          const res = await fetch(HARDCODED_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              token: state.token,
+              action: 'delete',
+              postId: postId,
+              updates: {
+                Post_ID: postId,
+                Master_Status: 'Deleted',
+                Last_Updated: new Date().toISOString(),
+              },
+            }),
+          });
+          const json = await res.json();
+          if (json.error) throw new Error(json.error);
+          showToast(postId + ' deleted from the Content Portal.', 'info');
+        } catch (err) {
+          showToast('Delete sync error: ' + err.message, 'error');
         } finally {
           setLoading(false);
           renderApp();
@@ -1783,11 +2029,107 @@
         else if (state.activeTab === 'kaleb') container.innerHTML = renderKalebView();
         else if (state.activeTab === 'performance') container.innerHTML = renderPerformanceView();
         else container.innerHTML = renderAllCalendarView();
+        refreshAllTextareas(container);
       }
 
       // -----------------------------------------------------------------------
-      // 9. VIEW TEMPLATES (ROLE-GATED ACTIONS)
+      // 9. VIEW TEMPLATES (MONTH/WEEK REAL CONTENT CALENDAR & ROLE WORKSPACES)
       // -----------------------------------------------------------------------
+      function getCalendarStartOfWeek(dateObj) {
+        const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+        d.setDate(d.getDate() - d.getDay()); // Sunday start
+        return d;
+      }
+
+      function formatCalendarHeading(cursor, mode) {
+        const monthNames = [
+          'JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE',
+          'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER',
+        ];
+        const shortMonths = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+        if (mode === 'week') {
+          const start = getCalendarStartOfWeek(cursor);
+          const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+          if (start.getMonth() === end.getMonth()) {
+            return shortMonths[start.getMonth()] + ' ' + start.getDate() + ' – ' + end.getDate() + ', ' + end.getFullYear();
+          }
+          return (
+            shortMonths[start.getMonth()] + ' ' + start.getDate() + ' – ' +
+            shortMonths[end.getMonth()] + ' ' + end.getDate() + ', ' + end.getFullYear()
+          );
+        }
+        return monthNames[cursor.getMonth()] + ' ' + cursor.getFullYear();
+      }
+
+      function statusAccentBorder(disp) {
+        if (disp === 'Approved') return 'border-l-4 border-l-[#478B02]';
+        if (disp === 'Posted') return 'border-l-4 border-l-[#2B2A2A]';
+        if (disp === 'Pending Approval') return 'border-l-4 border-l-[#D97706]';
+        if (disp === 'Changes Requested') return 'border-l-4 border-l-[#C83E37]';
+        return 'border-l-4 border-l-[#8C8F94]';
+      }
+
+      function renderCalendarEventItem(p, isWeekMode) {
+        const disp = getDisplayStatus(p);
+        const canDelete = Boolean(state.currentUser && state.currentUser.canEditAll);
+        const isKalebApproved = Boolean(state.currentUser && state.currentUser.workspaceTab === 'kaleb' && p.Master_Status === 'Approved');
+        const typeTag = p.Content_Type === 'Photo' ? 'PHOTO' : 'VIDEO';
+        const typeCls = p.Content_Type === 'Photo' ? 'bg-[#73B134]/20 text-[#478B02]' : 'bg-[#2B2A2A] text-[#FEFEFE]';
+
+        if (!isWeekMode) {
+          // Compact Month-Cell Event Card
+          return (
+            '<div data-action="open-drawer" data-post-id="' + escapeHtml(p.Post_ID) + '" ' +
+            'class="group/item relative rounded-lg bg-[#FEFEFE] border border-[#8C8F94]/35 hover:border-[#478B02] shadow-2xs hover:shadow-sm p-2 transition cursor-pointer ' + statusAccentBorder(disp) + '">' +
+            '<div class="flex items-center justify-between gap-1 mb-1">' +
+            '<div class="flex items-center gap-1 min-w-0">' +
+            '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider shrink-0 ' + typeCls + '">' + typeTag + '</span>' +
+            '<span class="text-[10px] font-bold text-[#8C8F94] truncate">' + escapeHtml(p.Post_ID) + '</span>' +
+            '</div>' +
+            (canDelete
+              ? '<button type="button" data-action="prompt-delete-post" data-post-id="' + escapeHtml(p.Post_ID) + '" title="Delete Project" class="opacity-70 hover:opacity-100 px-1 rounded text-[11px] font-bold text-[#8C8F94] hover:text-[#C83E37] hover:bg-[#C83E37]/10 cursor-pointer">&#x2715;</button>'
+              : '') +
+            '</div>' +
+            '<div class="text-[12px] font-bold text-[#2B2A2A] group-hover/item:text-[#478B02] leading-snug line-clamp-2">' + escapeHtml(p.Title) + '</div>' +
+            '<div class="mt-1.5 flex items-center justify-between gap-1">' +
+            '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ' + statusClasses(disp) + '">' + escapeHtml(disp) + '</span>' +
+            (isKalebApproved
+              ? '<button type="button" data-action="open-unapprove-modal" data-post-id="' + escapeHtml(p.Post_ID) + '" class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-[#D97706]/15 text-[#D97706] hover:bg-[#D97706] hover:text-[#FEFEFE] transition cursor-pointer">Unapprove</button>'
+              : '') +
+            '</div></div>'
+          );
+        }
+
+        // Expanded Week-Column Event Card
+        const thumbPreview =
+          p.Content_Type === 'Photo'
+            ? (parsePhotoList(p.Photo_URLs)[0] ? '<div class="h-24 rounded-lg overflow-hidden mb-2 border border-[#8C8F94]/30">' + renderPhotoVisual(parsePhotoList(p.Photo_URLs)[0], 'w-full h-24 object-cover') + '</div>' : '')
+            : (p.Thumb_Landscape_URL
+                ? '<div class="h-24 rounded-lg overflow-hidden mb-2 border border-[#8C8F94]/30">' +
+                  renderThumbnailBox(p, p.Thumb_Landscape_URL, '16:9', { interactive: false }).replace('h-44', 'h-24') +
+                  '</div>'
+                : '');
+
+        return (
+          '<div data-action="open-drawer" data-post-id="' + escapeHtml(p.Post_ID) + '" ' +
+          'class="group/item rounded-xl bg-[#FEFEFE] border border-[#8C8F94]/40 hover:border-[#478B02] shadow-xs hover:shadow-md p-3 transition cursor-pointer space-y-2 ' + statusAccentBorder(disp) + '">' +
+          '<div class="flex items-center justify-between gap-1">' +
+          '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ' + typeCls + '">' + typeTag + ' &bull; ' + escapeHtml(p.Post_ID) + '</span>' +
+          (canDelete
+            ? '<button type="button" data-action="prompt-delete-post" data-post-id="' + escapeHtml(p.Post_ID) + '" title="Delete Project" class="px-1.5 py-0.5 rounded text-[11px] font-bold text-[#8C8F94] hover:text-[#C83E37] hover:bg-[#C83E37]/10 cursor-pointer">&#x2715;</button>'
+            : '') +
+          '</div>' +
+          thumbPreview +
+          '<div class="font-display font-bold uppercase text-[17px] leading-tight text-[#2B2A2A] group-hover/item:text-[#478B02]">' + escapeHtml(p.Title) + '</div>' +
+          '<div class="flex flex-wrap items-center justify-between gap-1 pt-1 border-t border-[#8C8F94]/20">' +
+          '<span class="px-2 py-0.5 rounded text-[10px] font-bold border ' + statusClasses(disp) + '">' + escapeHtml(disp) + '</span>' +
+          (isKalebApproved
+            ? '<button type="button" data-action="open-unapprove-modal" data-post-id="' + escapeHtml(p.Post_ID) + '" class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-[#D97706]/15 text-[#D97706] hover:bg-[#D97706] hover:text-[#FEFEFE] transition cursor-pointer">Unapprove</button>'
+            : '') +
+          '</div></div>'
+        );
+      }
+
       function renderAllCalendarView() {
         const q = state.searchQuery.toLowerCase();
         const filtered = state.posts.filter(function (p) {
@@ -1803,13 +2145,55 @@
           return mType && mStat && mSearch;
         });
 
+        // Bucket filtered posts by YYYY-MM-DD Publish_Date
+        const byDate = {};
+        const unscheduled = [];
+        filtered.forEach(function (p) {
+          const parsed = parseLocalYMD(p.Publish_Date);
+          if (parsed) {
+            const key = formatLocalYMD(parsed);
+            if (!byDate[key]) byDate[key] = [];
+            byDate[key].push(p);
+          } else {
+            unscheduled.push(p);
+          }
+        });
+
+        const isWeek = state.calendarMode === 'week';
+        const cursor = state.calendarCursor || new Date();
+        const todayYmd = formatLocalYMD(new Date());
+        const canAddVideo = Boolean(state.currentUser && state.currentUser.canSubmitVideo);
+        const canAddPhoto = Boolean(state.currentUser && state.currentUser.canCreatePhoto);
+
+        // Build Calendar Cell Dates for Month or Week
+        const dayCells = [];
+        if (isWeek) {
+          const weekStart = getCalendarStartOfWeek(cursor);
+          for (let i = 0; i < 7; i++) {
+            const d = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + i);
+            dayCells.push({ date: d, ymd: formatLocalYMD(d), inCurrentMonth: true });
+          }
+        } else {
+          const firstOfMonth = new Date(cursor.getFullYear(), cursor.getMonth(), 1);
+          const lastOfMonth = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0);
+          const gridStart = getCalendarStartOfWeek(firstOfMonth);
+          const totalDaysNeeded = Math.ceil(((firstOfMonth.getDay() + lastOfMonth.getDate()) / 7)) * 7;
+          for (let i = 0; i < totalDaysNeeded; i++) {
+            const d = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
+            dayCells.push({
+              date: d,
+              ymd: formatLocalYMD(d),
+              inCurrentMonth: d.getMonth() === cursor.getMonth(),
+            });
+          }
+        }
+
         const filterPills = ['All', 'Video', 'Photo']
           .map(function (t) {
             const active = state.typeFilter === t;
-            const lbl = t === 'All' ? 'All' : t === 'Video' ? 'Video' : 'Photo';
             return (
-              '<button type="button" data-action="set-type-filter" data-filter="' + t + '" class="px-4 py-1.5 rounded-lg amb-caption font-bold transition cursor-pointer ' +
-              (active ? 'bg-[#478B02] text-[#FEFEFE]' : 'bg-[#F4F5F6] text-[#4D4C4C] hover:bg-[#8C8F94]/20') + '">' + lbl + '</button>'
+              '<button type="button" data-action="set-type-filter" data-filter="' + t + '" class="px-3 py-1.5 rounded-lg amb-caption font-bold transition cursor-pointer ' +
+              (active ? 'bg-[#478B02] text-[#FEFEFE]' : 'bg-[#F4F5F6] text-[#4D4C4C] hover:bg-[#8C8F94]/20') + '">' + t + '</button>'
             );
           })
           .join('');
@@ -1820,48 +2204,106 @@
           })
           .join('');
 
-        const cards = filtered.length
-          ? filtered
-              .map(function (p) {
-                const disp = getDisplayStatus(p);
-                const canEdit = userCanEditPost(p);
-                const media =
-                  p.Content_Type === 'Photo'
-                    ? renderPhotoCarousel(p, true)
-                    : '<div class="h-44 overflow-hidden bg-[#2B2A2A]">' +
-                      (p.Thumb_Landscape_URL
-                        ? renderThumbnailBox(p, p.Thumb_Landscape_URL, '16:9', { interactive: false }).replace('rounded-xl border border-[#8C8F94]/50', 'rounded-none border-0')
-                        : renderVideoBox(p).replace('h-52 rounded-xl border border-[#8C8F94]/60', 'h-44 rounded-none border-0')) +
-                      '</div>';
+        const dayHeaders = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']
+          .map(function (dn) {
+            return '<div class="px-3 py-3 text-center amb-caption font-bold uppercase tracking-wider text-[#FEFEFE] border-r border-[#4D4C4C] last:border-r-0">' + dn + '</div>';
+          })
+          .join('');
 
-                return (
-                  '<article data-action="open-drawer" data-post-id="' + escapeHtml(p.Post_ID) + '" class="bg-[#FEFEFE] rounded-2xl border border-[#8C8F94]/40 hover:border-[#478B02] shadow-xs hover:shadow-md transition cursor-pointer flex flex-col overflow-hidden group">' +
-                  '<div class="relative border-b border-[#8C8F94]/30">' + media +
-                  '<span class="absolute top-3 left-3 px-2.5 py-1 rounded-md amb-caption font-bold bg-[#2B2A2A]/90 text-[#FEFEFE]">' + escapeHtml(p.Post_ID) + ' &middot; ' + escapeHtml(p.Publish_Date || 'TBD') + '</span>' +
-                  '<span class="absolute top-3 right-3 px-2.5 py-1 rounded-md amb-caption font-bold border bg-[#FEFEFE]/95 ' + statusClasses(disp) + '">' + escapeHtml(disp) + '</span>' +
-                  '</div>' +
-                  '<div class="p-5 flex-1 flex flex-col justify-between space-y-4">' +
-                  '<div><div class="mb-2">' + renderTypeBadge(p) + '</div>' +
-                  '<h3 class="amb-h3 text-[#4D4C4C] group-hover:text-[#478B02] transition">' + escapeHtml(p.Title) + '</h3>' +
-                  '<p class="amb-caption text-[#4D4C4C]/80 line-clamp-2 mt-2">' + escapeHtml(p.Creative_Brief || p.Kaleb_Brief || 'Click to open campaign details & assets.') + '</p></div>' +
-                  '<div class="pt-3 border-t border-[#8C8F94]/25 space-y-2">' +
-                  '<div class="flex items-center justify-between"><span class="text-[11px] font-bold text-[#8C8F94] uppercase tracking-wider">Readiness</span><span class="amb-caption font-bold text-[#478B02]">' + (canEdit ? 'Edit &rarr;' : 'View &rarr;') + '</span></div>' +
-                  renderReadinessPills(p) +
-                  '</div></div></article>'
-                );
-              })
-              .join('')
-          : '<div class="col-span-full bg-[#FEFEFE] rounded-2xl border border-[#8C8F94]/40 p-12 text-center amb-body text-[#8C8F94]">No campaigns match your active filter or search.</div>';
+        const shortMonthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+        const gridCellsHtml = dayCells
+          .map(function (cell) {
+            const isToday = cell.ymd === todayYmd;
+            const dayPosts = byDate[cell.ymd] || [];
+            const minHeightCls = isWeek ? 'min-h-[420px]' : 'min-h-[152px]';
+            const bgCls = isToday
+              ? 'bg-[#478B02]/[0.06] ring-2 ring-inset ring-[#478B02]'
+              : cell.inCurrentMonth
+              ? 'bg-[#FEFEFE]'
+              : 'bg-[#F4F5F6]/80';
+
+            const dateNumLabel =
+              cell.date.getDate() === 1 || isWeek
+                ? shortMonthNames[cell.date.getMonth()] + ' ' + cell.date.getDate()
+                : String(cell.date.getDate());
+
+            const quickScheduleBtns =
+              canAddPhoto || canAddVideo
+                ? '<div class="opacity-0 group-hover/cell:opacity-100 focus-within:opacity-100 transition flex items-center gap-1">' +
+                  (canAddVideo
+                    ? '<button type="button" data-action="schedule-video-on-date" data-date="' + cell.ymd + '" title="Schedule Video on ' + cell.ymd + '" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#2B2A2A] text-[#FEFEFE] hover:bg-[#478B02] cursor-pointer">+Vid</button>'
+                    : '') +
+                  (canAddPhoto
+                    ? '<button type="button" data-action="schedule-photo-on-date" data-date="' + cell.ymd + '" title="Schedule Photo Post on ' + cell.ymd + '" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#73B134]/20 text-[#478B02] hover:bg-[#478B02] hover:text-[#FEFEFE] cursor-pointer">+Img</button>'
+                    : '') +
+                  '</div>'
+                : '';
+
+            return (
+              '<div class="group/cell ' + minHeightCls + ' ' + bgCls + ' p-2.5 border-b border-r border-[#8C8F94]/25 flex flex-col gap-2 transition">' +
+              '<div class="flex items-center justify-between gap-1">' +
+              '<div class="flex items-center gap-1.5">' +
+              '<span class="inline-flex items-center justify-center px-2 py-0.5 rounded-md text-xs font-bold ' +
+              (isToday
+                ? 'bg-[#478B02] text-[#FEFEFE] shadow-xs'
+                : cell.inCurrentMonth
+                ? 'text-[#2B2A2A]'
+                : 'text-[#8C8F94]') +
+              '">' + dateNumLabel + '</span>' +
+              (isToday ? '<span class="text-[10px] font-bold uppercase tracking-wider text-[#478B02]">Today</span>' : '') +
+              '</div>' +
+              quickScheduleBtns +
+              '</div>' +
+              '<div class="flex-1 flex flex-col gap-2">' +
+              dayPosts.map((p) => renderCalendarEventItem(p, isWeek)).join('') +
+              '</div></div>'
+            );
+          })
+          .join('');
+
+        const unscheduledHtml = unscheduled.length
+          ? '<div class="bg-[#FEFEFE] rounded-2xl border border-[#8C8F94]/40 p-4 space-y-3">' +
+            '<div class="amb-caption font-bold uppercase tracking-wider text-[#8C8F94]">Unscheduled / Date TBD (' + unscheduled.length + ')</div>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">' +
+            unscheduled.map((p) => renderCalendarEventItem(p, false)).join('') +
+            '</div></div>'
+          : '';
 
         return (
           '<div class="space-y-5">' +
-          '<div class="bg-[#FEFEFE] p-4 rounded-2xl border border-[#8C8F94]/40 flex flex-col lg:flex-row lg:items-center justify-between gap-3">' +
-          '<div class="flex flex-wrap items-center gap-2">' + filterPills + '</div>' +
-          '<div class="flex flex-wrap items-center gap-2.5">' +
-          '<input id="calendarSearchInput" type="search" value="' + escapeHtml(state.searchQuery) + '" placeholder="Search ID, title, brief..." class="px-3.5 py-2 rounded-lg border border-[#8C8F94] bg-[#FEFEFE] text-sm text-[#4D4C4C] w-full sm:w-60 focus:outline-none focus:ring-2 focus:ring-[#478B02]" />' +
-          '<select id="calendarStatusSelect" class="px-3 py-2 rounded-lg border border-[#8C8F94] bg-[#FEFEFE] text-sm text-[#4D4C4C] font-semibold focus:outline-none focus:ring-2 focus:ring-[#478B02]">' + statusOpts + '</select>' +
+          '<!-- Top Calendar Navigation & Mode Switcher Bar -->' +
+          '<div class="bg-[#FEFEFE] p-4 rounded-2xl border border-[#8C8F94]/40 shadow-xs flex flex-col xl:flex-row xl:items-center justify-between gap-4">' +
+          '<div class="flex flex-wrap items-center gap-3">' +
+          '<div class="inline-flex items-center rounded-xl border border-[#8C8F94]/50 bg-[#F4F5F6] p-1">' +
+          '<button type="button" data-action="cal-prev" class="px-3 py-1.5 rounded-lg amb-caption font-bold text-[#4D4C4C] hover:bg-[#FEFEFE] transition cursor-pointer" title="Previous ' + (isWeek ? 'Week' : 'Month') + '">&larr;</button>' +
+          '<button type="button" data-action="cal-today" class="px-3 py-1.5 rounded-lg amb-caption font-bold text-[#478B02] hover:bg-[#FEFEFE] transition cursor-pointer">Today</button>' +
+          '<button type="button" data-action="cal-next" class="px-3 py-1.5 rounded-lg amb-caption font-bold text-[#4D4C4C] hover:bg-[#FEFEFE] transition cursor-pointer" title="Next ' + (isWeek ? 'Week' : 'Month') + '">&rarr;</button>' +
+          '</div>' +
+          '<h2 class="amb-h2 text-[#2B2A2A] tracking-wide">' + escapeHtml(formatCalendarHeading(cursor, state.calendarMode)) + '</h2>' +
+          '<!-- Month vs Week View Switcher -->' +
+          '<div class="inline-flex items-center rounded-xl border border-[#8C8F94]/50 bg-[#F4F5F6] p-1 ml-auto sm:ml-2">' +
+          '<button type="button" data-action="set-cal-mode" data-mode="month" class="px-3.5 py-1.5 rounded-lg amb-caption font-bold uppercase tracking-wider transition cursor-pointer ' +
+          (!isWeek ? 'bg-[#478B02] text-[#FEFEFE] shadow-xs' : 'text-[#4D4C4C] hover:text-[#2B2A2A]') + '">Month</button>' +
+          '<button type="button" data-action="set-cal-mode" data-mode="week" class="px-3.5 py-1.5 rounded-lg amb-caption font-bold uppercase tracking-wider transition cursor-pointer ' +
+          (isWeek ? 'bg-[#478B02] text-[#FEFEFE] shadow-xs' : 'text-[#4D4C4C] hover:text-[#2B2A2A]') + '">Week</button>' +
           '</div></div>' +
-          '<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">' + cards + '</div></div>'
+          '<!-- Filters & Search -->' +
+          '<div class="flex flex-wrap items-center gap-2">' +
+          filterPills +
+          '<input id="calendarSearchInput" type="search" value="' + escapeHtml(state.searchQuery) + '" placeholder="Search ID, title..." class="px-3 py-1.5 rounded-lg border border-[#8C8F94] bg-[#FEFEFE] text-sm text-[#4D4C4C] w-full sm:w-48 focus:outline-none focus:ring-2 focus:ring-[#478B02]" />' +
+          '<select id="calendarStatusSelect" class="px-3 py-1.5 rounded-lg border border-[#8C8F94] bg-[#FEFEFE] text-sm text-[#4D4C4C] font-semibold focus:outline-none focus:ring-2 focus:ring-[#478B02]">' + statusOpts + '</select>' +
+          '</div></div>' +
+
+          '<!-- 7-Column Interactive Calendar Grid -->' +
+          '<div class="bg-[#FEFEFE] rounded-2xl border border-[#8C8F94]/40 shadow-sm overflow-hidden">' +
+          '<div class="overflow-x-auto">' +
+          '<div class="min-w-[880px]">' +
+          '<div class="grid grid-cols-7 bg-[#2B2A2A] border-b border-[#4D4C4C]">' + dayHeaders + '</div>' +
+          '<div class="grid grid-cols-7">' + gridCellsHtml + '</div>' +
+          '</div></div></div>' +
+          unscheduledHtml +
+          '</div>'
         );
       }
 
@@ -1922,9 +2364,11 @@
                 '</div>' +
                 '<div class="pt-3 border-t border-[#8C8F94]/30 flex flex-wrap items-center justify-between gap-3">' +
                 renderReadinessPills(p) +
+                '<div class="flex items-center gap-2">' +
+                '<button type="button" data-action="prompt-delete-post" data-post-id="' + escapeHtml(p.Post_ID) + '" class="px-3 py-2.5 rounded-xl amb-caption font-bold border border-[#C83E37]/50 text-[#C83E37] hover:bg-[#C83E37] hover:text-[#FEFEFE] transition cursor-pointer">Delete</button>' +
                 '<button type="button" data-action="open-drawer" data-post-id="' + escapeHtml(p.Post_ID) + '" class="px-4 py-2.5 rounded-xl amb-caption font-bold uppercase tracking-wider bg-[#478B02] text-[#FEFEFE] hover:bg-[#73B134] cursor-pointer">' +
                 (isVid ? 'Edit Title, Captions & Thumb Brief &rarr;' : 'Edit Photos & FB/IG Captions &rarr;') + '</button>' +
-                '</div></article>';
+                '</div></div></article>';
             });
             html += '</div>';
           }
@@ -1959,7 +2403,8 @@
                     (p.Thumb_Vertical_URL ? '<button type="button" data-action="open-thumb-lightbox" data-post-id="' + escapeHtml(p.Post_ID) + '" data-aspect="9:16" class="px-3 py-1.5 rounded-lg amb-caption font-bold bg-[#2B2A2A] text-[#FEFEFE] hover:bg-[#478B02] cursor-pointer">&#x26F6; 9:16 Fullscreen</button>' : '')
                   : '<button type="button" data-action="open-lightbox" data-post-id="' + escapeHtml(p.Post_ID) + '" data-idx="0" class="px-3 py-1.5 rounded-lg amb-caption font-bold bg-[#2B2A2A] text-[#FEFEFE] hover:bg-[#478B02] cursor-pointer">&#x26F6; Photos Fullscreen</button>') +
                 '</div></div>' +
-                '<div class="flex items-center gap-2.5 shrink-0">' +
+                '<div class="flex flex-wrap items-center gap-2.5 shrink-0">' +
+                '<button type="button" data-action="prompt-delete-post" data-post-id="' + escapeHtml(p.Post_ID) + '" class="px-3.5 py-2.5 rounded-xl amb-caption font-bold border border-[#C83E37]/50 text-[#C83E37] hover:bg-[#C83E37] hover:text-[#FEFEFE] transition cursor-pointer">Delete</button>' +
                 '<button type="button" data-action="open-drawer" data-post-id="' + escapeHtml(p.Post_ID) + '" class="px-4 py-2.5 rounded-xl amb-caption font-bold border border-[#8C8F94] text-[#4D4C4C] hover:bg-[#F4F5F6] cursor-pointer">View Assets</button>' +
                 '<button type="button" data-action="mark-posted" data-post-id="' + escapeHtml(p.Post_ID) + '" class="px-5 py-2.5 rounded-xl amb-caption font-bold uppercase tracking-wider bg-[#478B02] text-[#FEFEFE] hover:bg-[#73B134] cursor-pointer">Mark as Posted &rarr;</button>' +
                 '</div></div>';
@@ -2097,113 +2542,145 @@
 
       function renderKalebView() {
         const queue = getKalebQueue();
-        if (!queue.length) {
-          return (
-            '<div class="bg-[#FEFEFE] rounded-2xl border border-[#8C8F94]/40 p-12 text-center max-w-xl mx-auto">' +
+        const approvedList = getSmmPublishQueue();
+
+        const queueHtml = !queue.length
+          ? '<div class="bg-[#FEFEFE] rounded-2xl border border-[#8C8F94]/40 p-10 text-center max-w-xl mx-auto">' +
             '<p class="amb-emphasis-sm text-[#478B02]">APPROVAL QUEUE CLEAR</p>' +
             '<h2 class="amb-h2 text-[#4D4C4C] mt-1">ALL CAUGHT UP, KALEB</h2>' +
             '<p class="amb-body text-[#4D4C4C]/80 mt-2">Zero posts are waiting on approval right now.</p></div>'
-          );
-        }
+          : '<div class="space-y-7">' +
+            queue
+              .map(function (p) {
+                const isPhoto = p.Content_Type === 'Photo';
+                const sla = getSlaInfo(p.Last_Updated);
+                const plats = isPhoto ? ['FB', 'IG'] : ['FB', 'IG', 'YT'];
+                let activePlat = state.activeCaptionTabs[p.Post_ID] || 'FB';
+                if (isPhoto && activePlat === 'YT') activePlat = 'FB';
+                const capMap = { FB: p.FB_Caption, IG: p.IG_Caption, YT: p.YT_Caption };
+                const curCap = capMap[activePlat] || '';
+                const showRev = Boolean(state.openRevisionForm[p.Post_ID]);
 
-        return (
-          '<div class="space-y-7">' +
-          queue
-            .map(function (p) {
-              const isPhoto = p.Content_Type === 'Photo';
-              const sla = getSlaInfo(p.Last_Updated);
-              const plats = isPhoto ? ['FB', 'IG'] : ['FB', 'IG', 'YT'];
-              let activePlat = state.activeCaptionTabs[p.Post_ID] || 'FB';
-              if (isPhoto && activePlat === 'YT') activePlat = 'FB';
-              const capMap = { FB: p.FB_Caption, IG: p.IG_Caption, YT: p.YT_Caption };
-              const curCap = capMap[activePlat] || '';
-              const showRev = Boolean(state.openRevisionForm[p.Post_ID]);
+                const platBtns = plats
+                  .map(function (pl) {
+                    const names = { FB: 'Facebook', IG: 'Instagram', YT: 'YouTube' };
+                    const act = activePlat === pl;
+                    return (
+                      '<button type="button" data-action="switch-caption-tab" data-post-id="' + escapeHtml(p.Post_ID) + '" data-plat="' + pl + '" ' +
+                      'class="px-3.5 py-2 amb-caption font-bold uppercase tracking-wider rounded-t-lg border-b-[3px] transition cursor-pointer ' +
+                      (act ? 'border-[#478B02] text-[#478B02] bg-[#FEFEFE]' : 'border-transparent text-[#8C8F94] hover:text-[#4D4C4C]') + '">' + names[pl] + '</button>'
+                    );
+                  })
+                  .join('');
 
-              const platBtns = plats
-                .map(function (pl) {
-                  const names = { FB: 'Facebook', IG: 'Instagram', YT: 'YouTube' };
-                  const act = activePlat === pl;
+                const leftMedia = isPhoto
+                  ? '<div><div class="flex items-center justify-between mb-1.5"><span class="amb-caption font-bold uppercase tracking-wider text-[#4D4C4C]">Edited Photo Carousel (' + parsePhotoList(p.Photo_URLs).length + ' Photos)</span>' +
+                    '<button type="button" data-action="open-lightbox" data-post-id="' + escapeHtml(p.Post_ID) + '" data-idx="' + (state.carouselIndex[p.Post_ID] || 0) + '" class="amb-caption font-bold text-[#478B02] hover:underline cursor-pointer">&#x26F6; View Fullscreen</button></div>' +
+                    renderPhotoCarousel(p, false) + '</div>'
+                  : '<div><div class="flex items-center justify-between mb-1.5"><span class="amb-caption font-bold uppercase tracking-wider text-[#4D4C4C]">Video Cut Preview</span><span class="amb-caption font-bold text-[#478B02]">&#10003; Video Ready</span></div>' + renderVideoBox(p) + '</div>' +
+                    '<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">' +
+                    '<div>' +
+                    '<div class="flex items-center justify-between mb-1.5">' +
+                    '<span class="amb-caption font-bold uppercase tracking-wider text-[#4D4C4C]">Landscape (16:9)</span>' +
+                    '<button type="button" data-action="open-thumb-lightbox" data-post-id="' + escapeHtml(p.Post_ID) + '" data-aspect="16:9" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-[#478B02]/12 text-[#478B02] hover:bg-[#478B02] hover:text-[#FEFEFE] border border-[#478B02]/40 transition cursor-pointer">&#x26F6; Fullscreen</button>' +
+                    '</div>' +
+                    renderThumbnailBox(p, p.Thumb_Landscape_URL, '16:9') +
+                    '</div>' +
+                    '<div>' +
+                    '<div class="flex items-center justify-between mb-1.5">' +
+                    '<span class="amb-caption font-bold uppercase tracking-wider text-[#4D4C4C]">Vertical (9:16)</span>' +
+                    '<button type="button" data-action="open-thumb-lightbox" data-post-id="' + escapeHtml(p.Post_ID) + '" data-aspect="9:16" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-[#478B02]/12 text-[#478B02] hover:bg-[#478B02] hover:text-[#FEFEFE] border border-[#478B02]/40 transition cursor-pointer">&#x26F6; Fullscreen</button>' +
+                    '</div>' +
+                    renderThumbnailBox(p, p.Thumb_Vertical_URL, '9:16') +
+                    '</div></div>';
+
+                const revFormHtml = !showRev
+                  ? ''
+                  : isPhoto
+                  ? '<form data-form-type="kaleb-photo-rev" data-post-id="' + escapeHtml(p.Post_ID) + '" class="mt-4 p-4 rounded-xl bg-[#C83E37]/10 border border-[#C83E37]/40 space-y-3">' +
+                    '<div class="amb-caption font-bold uppercase tracking-wider text-[#C83E37]">Route Photo Post Changes Directly to SMM (Copy / Photos)</div>' +
+                    '<textarea name="revNotes" rows="2" required placeholder="Tell SMM which photo(s) to swap or how to adjust FB/IG captions..." class="w-full px-3.5 py-2 rounded-lg border border-[#C83E37]/50 bg-[#FEFEFE] text-sm text-[#4D4C4C]"></textarea>' +
+                    '<div class="flex justify-end"><button type="submit" class="px-5 py-2 rounded-lg amb-caption font-bold uppercase tracking-wider bg-[#C83E37] text-[#FEFEFE] cursor-pointer">Send Revision to SMM &rarr;</button></div></form>'
+                  : '<form data-form-type="kaleb-video-rev" data-post-id="' + escapeHtml(p.Post_ID) + '" class="mt-4 p-4 rounded-xl bg-[#C83E37]/10 border border-[#C83E37]/40 space-y-3">' +
+                    '<div class="amb-caption font-bold uppercase tracking-wider text-[#C83E37]">Select Target(s) to Route Video Revisions:</div>' +
+                    '<div class="flex flex-wrap gap-5">' +
+                    '<label class="inline-flex items-center gap-2 amb-caption font-bold text-[#4D4C4C] cursor-pointer"><input type="checkbox" name="revCopy" class="w-4 h-4 accent-[#C83E37]" /> <span>Copy (SMM)</span></label>' +
+                    '<label class="inline-flex items-center gap-2 amb-caption font-bold text-[#4D4C4C] cursor-pointer"><input type="checkbox" name="revThumb" checked class="w-4 h-4 accent-[#C83E37]" /> <span>Thumbnail (Graphics)</span></label>' +
+                    '<label class="inline-flex items-center gap-2 amb-caption font-bold text-[#4D4C4C] cursor-pointer"><input type="checkbox" name="revVideo" class="w-4 h-4 accent-[#C83E37]" /> <span>Video (Video Editor)</span></label>' +
+                    '</div>' +
+                    '<textarea name="revNotes" rows="2" required placeholder="Enter feedback for the selected team member(s)..." class="w-full px-3.5 py-2 rounded-lg border border-[#C83E37]/50 bg-[#FEFEFE] text-sm text-[#4D4C4C]"></textarea>' +
+                    '<div class="flex justify-end"><button type="submit" class="px-5 py-2 rounded-lg amb-caption font-bold uppercase tracking-wider bg-[#C83E37] text-[#FEFEFE] cursor-pointer">Route Selected Revisions &rarr;</button></div></form>';
+
+                return (
+                  '<article class="bg-[#FEFEFE] rounded-2xl border border-[#8C8F94]/50 shadow-sm overflow-hidden">' +
+                  '<div class="px-6 py-4 bg-[#2B2A2A] text-[#FEFEFE] flex flex-wrap items-center justify-between gap-3">' +
+                  '<div class="space-y-1"><div class="flex flex-wrap items-center gap-2.5">' +
+                  '<span class="amb-emphasis-sm text-[#73B134]">' + escapeHtml(p.Post_ID) + ' &middot; PUBLISH ' + escapeHtml(p.Publish_Date || 'TBD') + '</span>' + renderTypeBadge(p) + '</div>' +
+                  '<h3 class="amb-h2 text-[#FEFEFE]">' + escapeHtml(p.Title) + '</h3></div>' +
+                  '<div class="flex items-center gap-2">' +
+                  '<span class="inline-flex items-center px-3 py-1 rounded-full amb-caption font-bold border ' + sla.cls + '">' + sla.label + '</span>' +
+                  '<button type="button" data-action="prompt-delete-post" data-post-id="' + escapeHtml(p.Post_ID) + '" class="px-3 py-1 rounded-lg amb-caption font-bold bg-[#4D4C4C] text-[#FEFEFE] hover:bg-[#C83E37] transition cursor-pointer" title="Delete Project">Delete</button>' +
+                  '</div></div>' +
+                  '<div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">' +
+                  '<div class="lg:col-span-6 space-y-4">' + leftMedia + '</div>' +
+                  '<div class="lg:col-span-6 flex flex-col justify-between space-y-4">' +
+                  '<div class="p-4 rounded-xl bg-[#F4F5F6] border border-[#8C8F94]/40 space-y-2">' +
+                  '<div class="flex items-center justify-between"><span class="amb-caption font-bold uppercase tracking-wider text-[#478B02]">' + (isPhoto ? 'SMM Campaign Notes' : 'Kaleb Brief & SMM Thumbnail Direction') + '</span>' +
+                  '<button type="button" data-action="open-drawer" data-post-id="' + escapeHtml(p.Post_ID) + '" class="amb-caption font-bold text-[#4D4C4C] hover:text-[#478B02] underline cursor-pointer">Open Full Editor</button></div>' +
+                  (!isPhoto && p.Kaleb_Brief ? '<p class="amb-caption text-[#4D4C4C]"><strong>Video Brief:</strong> ' + escapeHtml(p.Kaleb_Brief) + '</p>' : '') +
+                  '<p class="amb-caption text-[#4D4C4C]"><strong>' + (isPhoto ? 'Notes:' : 'Thumbnail Brief:') + '</strong> ' + escapeHtml(p.Creative_Brief || 'None.') + '</p></div>' +
+                  '<div class="flex-1 flex flex-col rounded-xl border border-[#8C8F94]/50 overflow-hidden bg-[#FEFEFE]">' +
+                  '<div class="flex items-center justify-between px-3 pt-2 bg-[#F4F5F6] border-b border-[#8C8F94]/40">' +
+                  '<div class="flex items-center gap-1">' + platBtns + '</div>' +
+                  '<button type="button" data-action="copy-post-caption" data-post-id="' + escapeHtml(p.Post_ID) + '" data-plat="' + activePlat + '" class="mb-1 px-3 py-1 rounded-md amb-caption font-bold bg-[#FEFEFE] border border-[#8C8F94]/40 text-[#4D4C4C] hover:border-[#478B02] cursor-pointer">Copy</button></div>' +
+                  '<div class="p-4 flex-1 flex flex-col justify-between">' +
+                  '<p class="amb-body text-[#4D4C4C] whitespace-pre-line">' + escapeHtml(curCap || 'No caption entered.') + '</p>' +
+                  '<div class="mt-4 pt-2.5 border-t border-[#8C8F94]/25 flex items-center justify-between amb-caption text-[#8C8F94]">' +
+                  '<span>Platforms: <strong class="text-[#478B02]">' + (isPhoto ? 'Facebook & Instagram Only' : 'Facebook, Instagram & YouTube') + '</strong></span>' +
+                  '<span><strong>' + curCap.length + '</strong> chars</span></div></div></div></div></div>' +
+                  '<div class="px-6 py-4 bg-[#F4F5F6] border-t border-[#8C8F94]/40">' +
+                  '<div class="flex flex-wrap items-center justify-between gap-3">' + renderReadinessPills(p) +
+                  '<div class="flex flex-wrap items-center gap-3">' +
+                  '<button type="button" data-action="toggle-revision" data-post-id="' + escapeHtml(p.Post_ID) + '" class="px-4 py-2.5 rounded-xl amb-caption font-bold uppercase tracking-wider border border-[#C83E37] bg-[#FEFEFE] text-[#C83E37] hover:bg-[#C83E37] hover:text-[#FEFEFE] transition cursor-pointer">' + (showRev ? 'Cancel' : 'Request Changes') + '</button>' +
+                  '<button type="button" data-action="approve-post" data-post-id="' + escapeHtml(p.Post_ID) + '" class="px-6 py-2.5 rounded-xl amb-caption font-bold uppercase tracking-wider bg-[#478B02] text-[#FEFEFE] hover:bg-[#73B134] shadow-sm transition cursor-pointer">&#10003; Approve</button>' +
+                  '</div></div>' + revFormHtml + '</div></article>'
+                );
+              })
+              .join('') +
+            '</div>';
+
+        const approvedSectionHtml =
+          '<section class="space-y-4 pt-4 border-t border-[#8C8F94]/30">' +
+          '<div><span class="amb-emphasis-sm text-[#478B02] block">APPROVED &bull; AWAITING PUBLICATION</span>' +
+          '<h2 class="amb-h2 text-[#4D4C4C]">RECENTLY APPROVED CAMPAIGNS (' + approvedList.length + ')</h2>' +
+          '<p class="amb-caption text-[#8C8F94]">Need to hold or revise an approved post before Andrew publishes it? Click <strong>Unapprove with Notes</strong>.</p></div>' +
+          (!approvedList.length
+            ? '<div class="bg-[#FEFEFE] rounded-2xl border border-[#8C8F94]/40 p-6 text-center amb-caption text-[#8C8F94]">No approved campaigns currently awaiting publication.</div>'
+            : '<div class="space-y-3">' +
+              approvedList
+                .map(function (p) {
                   return (
-                    '<button type="button" data-action="switch-caption-tab" data-post-id="' + escapeHtml(p.Post_ID) + '" data-plat="' + pl + '" ' +
-                    'class="px-3.5 py-2 amb-caption font-bold uppercase tracking-wider rounded-t-lg border-b-[3px] transition cursor-pointer ' +
-                    (act ? 'border-[#478B02] text-[#478B02] bg-[#FEFEFE]' : 'border-transparent text-[#8C8F94] hover:text-[#4D4C4C]') + '">' + names[pl] + '</button>'
+                    '<div class="bg-[#FEFEFE] rounded-2xl border border-[#478B02]/50 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">' +
+                    '<div class="space-y-1">' +
+                    '<div class="flex flex-wrap items-center gap-2">' +
+                    '<span class="amb-emphasis-sm text-[#478B02]">' + escapeHtml(p.Post_ID) + ' &middot; PUBLISH ' + escapeHtml(p.Publish_Date || 'TBD') + '</span>' +
+                    renderTypeBadge(p) +
+                    '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#478B02] text-[#FEFEFE]">Approved</span>' +
+                    '</div>' +
+                    '<h3 class="amb-h3 text-[#4D4C4C]">' + escapeHtml(p.Title) + '</h3>' +
+                    '</div>' +
+                    '<div class="flex flex-wrap items-center gap-2.5 shrink-0">' +
+                    '<button type="button" data-action="open-drawer" data-post-id="' + escapeHtml(p.Post_ID) + '" class="px-3.5 py-2 rounded-xl amb-caption font-bold border border-[#8C8F94] text-[#4D4C4C] hover:bg-[#F4F5F6] cursor-pointer">Inspect</button>' +
+                    '<button type="button" data-action="open-unapprove-modal" data-post-id="' + escapeHtml(p.Post_ID) + '" class="px-4 py-2 rounded-xl amb-caption font-bold uppercase tracking-wider bg-[#D97706] text-[#FEFEFE] hover:bg-[#C83E37] shadow-xs transition cursor-pointer">Unapprove with Notes</button>' +
+                    '<button type="button" data-action="prompt-delete-post" data-post-id="' + escapeHtml(p.Post_ID) + '" class="px-3.5 py-2 rounded-xl amb-caption font-bold border border-[#C83E37]/50 text-[#C83E37] hover:bg-[#C83E37] hover:text-[#FEFEFE] transition cursor-pointer">Delete</button>' +
+                    '</div></div>'
                   );
                 })
-                .join('');
+                .join('') +
+              '</div>') +
+          '</section>';
 
-              const leftMedia = isPhoto
-                ? '<div><div class="flex items-center justify-between mb-1.5"><span class="amb-caption font-bold uppercase tracking-wider text-[#4D4C4C]">Edited Photo Carousel (' + parsePhotoList(p.Photo_URLs).length + ' Photos)</span>' +
-                  '<button type="button" data-action="open-lightbox" data-post-id="' + escapeHtml(p.Post_ID) + '" data-idx="' + (state.carouselIndex[p.Post_ID] || 0) + '" class="amb-caption font-bold text-[#478B02] hover:underline cursor-pointer">&#x26F6; View Fullscreen</button></div>' +
-                  renderPhotoCarousel(p, false) + '</div>'
-                : '<div><div class="flex items-center justify-between mb-1.5"><span class="amb-caption font-bold uppercase tracking-wider text-[#4D4C4C]">Video Cut Preview</span><span class="amb-caption font-bold text-[#478B02]">&#10003; Video Ready</span></div>' + renderVideoBox(p) + '</div>' +
-                  '<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">' +
-                  '<div>' +
-                  '<div class="flex items-center justify-between mb-1.5">' +
-                  '<span class="amb-caption font-bold uppercase tracking-wider text-[#4D4C4C]">Landscape (16:9)</span>' +
-                  '<button type="button" data-action="open-thumb-lightbox" data-post-id="' + escapeHtml(p.Post_ID) + '" data-aspect="16:9" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-[#478B02]/12 text-[#478B02] hover:bg-[#478B02] hover:text-[#FEFEFE] border border-[#478B02]/40 transition cursor-pointer">&#x26F6; Fullscreen</button>' +
-                  '</div>' +
-                  renderThumbnailBox(p, p.Thumb_Landscape_URL, '16:9') +
-                  '</div>' +
-                  '<div>' +
-                  '<div class="flex items-center justify-between mb-1.5">' +
-                  '<span class="amb-caption font-bold uppercase tracking-wider text-[#4D4C4C]">Vertical (9:16)</span>' +
-                  '<button type="button" data-action="open-thumb-lightbox" data-post-id="' + escapeHtml(p.Post_ID) + '" data-aspect="9:16" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-[#478B02]/12 text-[#478B02] hover:bg-[#478B02] hover:text-[#FEFEFE] border border-[#478B02]/40 transition cursor-pointer">&#x26F6; Fullscreen</button>' +
-                  '</div>' +
-                  renderThumbnailBox(p, p.Thumb_Vertical_URL, '9:16') +
-                  '</div></div>';
-
-              const revFormHtml = !showRev
-                ? ''
-                : isPhoto
-                ? '<form data-form-type="kaleb-photo-rev" data-post-id="' + escapeHtml(p.Post_ID) + '" class="mt-4 p-4 rounded-xl bg-[#C83E37]/10 border border-[#C83E37]/40 space-y-3">' +
-                  '<div class="amb-caption font-bold uppercase tracking-wider text-[#C83E37]">Route Photo Post Changes Directly to SMM (Copy / Photos)</div>' +
-                  '<textarea name="revNotes" rows="2" required placeholder="Tell SMM which photo(s) to swap or how to adjust FB/IG captions..." class="w-full px-3.5 py-2 rounded-lg border border-[#C83E37]/50 bg-[#FEFEFE] text-sm text-[#4D4C4C]"></textarea>' +
-                  '<div class="flex justify-end"><button type="submit" class="px-5 py-2 rounded-lg amb-caption font-bold uppercase tracking-wider bg-[#C83E37] text-[#FEFEFE] cursor-pointer">Send Revision to SMM &rarr;</button></div></form>'
-                : '<form data-form-type="kaleb-video-rev" data-post-id="' + escapeHtml(p.Post_ID) + '" class="mt-4 p-4 rounded-xl bg-[#C83E37]/10 border border-[#C83E37]/40 space-y-3">' +
-                  '<div class="amb-caption font-bold uppercase tracking-wider text-[#C83E37]">Select Target(s) to Route Video Revisions:</div>' +
-                  '<div class="flex flex-wrap gap-5">' +
-                  '<label class="inline-flex items-center gap-2 amb-caption font-bold text-[#4D4C4C] cursor-pointer"><input type="checkbox" name="revCopy" class="w-4 h-4 accent-[#C83E37]" /> <span>Copy (SMM)</span></label>' +
-                  '<label class="inline-flex items-center gap-2 amb-caption font-bold text-[#4D4C4C] cursor-pointer"><input type="checkbox" name="revThumb" checked class="w-4 h-4 accent-[#C83E37]" /> <span>Thumbnail (Graphics)</span></label>' +
-                  '<label class="inline-flex items-center gap-2 amb-caption font-bold text-[#4D4C4C] cursor-pointer"><input type="checkbox" name="revVideo" class="w-4 h-4 accent-[#C83E37]" /> <span>Video (Video Editor)</span></label>' +
-                  '</div>' +
-                  '<textarea name="revNotes" rows="2" required placeholder="Enter feedback for the selected team member(s)..." class="w-full px-3.5 py-2 rounded-lg border border-[#C83E37]/50 bg-[#FEFEFE] text-sm text-[#4D4C4C]"></textarea>' +
-                  '<div class="flex justify-end"><button type="submit" class="px-5 py-2 rounded-lg amb-caption font-bold uppercase tracking-wider bg-[#C83E37] text-[#FEFEFE] cursor-pointer">Route Selected Revisions &rarr;</button></div></form>';
-
-              return (
-                '<article class="bg-[#FEFEFE] rounded-2xl border border-[#8C8F94]/50 shadow-sm overflow-hidden">' +
-                '<div class="px-6 py-4 bg-[#2B2A2A] text-[#FEFEFE] flex flex-wrap items-center justify-between gap-3">' +
-                '<div class="space-y-1"><div class="flex flex-wrap items-center gap-2.5">' +
-                '<span class="amb-emphasis-sm text-[#73B134]">' + escapeHtml(p.Post_ID) + ' &middot; PUBLISH ' + escapeHtml(p.Publish_Date || 'TBD') + '</span>' + renderTypeBadge(p) + '</div>' +
-                '<h3 class="amb-h2 text-[#FEFEFE]">' + escapeHtml(p.Title) + '</h3></div>' +
-                '<span class="inline-flex items-center px-3 py-1 rounded-full amb-caption font-bold border ' + sla.cls + '">' + sla.label + '</span></div>' +
-                '<div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">' +
-                '<div class="lg:col-span-6 space-y-4">' + leftMedia + '</div>' +
-                '<div class="lg:col-span-6 flex flex-col justify-between space-y-4">' +
-                '<div class="p-4 rounded-xl bg-[#F4F5F6] border border-[#8C8F94]/40 space-y-2">' +
-                '<div class="flex items-center justify-between"><span class="amb-caption font-bold uppercase tracking-wider text-[#478B02]">' + (isPhoto ? 'SMM Campaign Notes' : 'Kaleb Brief & SMM Thumbnail Direction') + '</span>' +
-                '<button type="button" data-action="open-drawer" data-post-id="' + escapeHtml(p.Post_ID) + '" class="amb-caption font-bold text-[#4D4C4C] hover:text-[#478B02] underline cursor-pointer">Open Full Editor</button></div>' +
-                (!isPhoto && p.Kaleb_Brief ? '<p class="amb-caption text-[#4D4C4C]"><strong>Video Brief:</strong> ' + escapeHtml(p.Kaleb_Brief) + '</p>' : '') +
-                '<p class="amb-caption text-[#4D4C4C]"><strong>' + (isPhoto ? 'Notes:' : 'Thumbnail Brief:') + '</strong> ' + escapeHtml(p.Creative_Brief || 'None.') + '</p></div>' +
-                '<div class="flex-1 flex flex-col rounded-xl border border-[#8C8F94]/50 overflow-hidden bg-[#FEFEFE]">' +
-                '<div class="flex items-center justify-between px-3 pt-2 bg-[#F4F5F6] border-b border-[#8C8F94]/40">' +
-                '<div class="flex items-center gap-1">' + platBtns + '</div>' +
-                '<button type="button" data-action="copy-post-caption" data-post-id="' + escapeHtml(p.Post_ID) + '" data-plat="' + activePlat + '" class="mb-1 px-3 py-1 rounded-md amb-caption font-bold bg-[#FEFEFE] border border-[#8C8F94]/40 text-[#4D4C4C] hover:border-[#478B02] cursor-pointer">Copy</button></div>' +
-                '<div class="p-4 flex-1 flex flex-col justify-between">' +
-                '<p class="amb-body text-[#4D4C4C] whitespace-pre-line">' + escapeHtml(curCap || 'No caption entered.') + '</p>' +
-                '<div class="mt-4 pt-2.5 border-t border-[#8C8F94]/25 flex items-center justify-between amb-caption text-[#8C8F94]">' +
-                '<span>Platforms: <strong class="text-[#478B02]">' + (isPhoto ? 'Facebook & Instagram Only' : 'Facebook, Instagram & YouTube') + '</strong></span>' +
-                '<span><strong>' + curCap.length + '</strong> chars</span></div></div></div></div></div>' +
-                '<div class="px-6 py-4 bg-[#F4F5F6] border-t border-[#8C8F94]/40">' +
-                '<div class="flex flex-wrap items-center justify-between gap-3">' + renderReadinessPills(p) +
-                '<div class="flex flex-wrap items-center gap-3">' +
-                '<button type="button" data-action="toggle-revision" data-post-id="' + escapeHtml(p.Post_ID) + '" class="px-4 py-2.5 rounded-xl amb-caption font-bold uppercase tracking-wider border border-[#C83E37] bg-[#FEFEFE] text-[#C83E37] hover:bg-[#C83E37] hover:text-[#FEFEFE] transition cursor-pointer">' + (showRev ? 'Cancel' : 'Request Changes') + '</button>' +
-                '<button type="button" data-action="approve-post" data-post-id="' + escapeHtml(p.Post_ID) + '" class="px-6 py-2.5 rounded-xl amb-caption font-bold uppercase tracking-wider bg-[#478B02] text-[#FEFEFE] hover:bg-[#73B134] shadow-sm transition cursor-pointer">&#10003; Approve</button>' +
-                '</div></div>' + revFormHtml + '</div></article>'
-              );
-            })
-            .join('') +
-          '</div>'
-        );
+        return '<div class="space-y-9">' + queueHtml + approvedSectionHtml + '</div>';
       }
 
       function renderPerformanceView() {
@@ -2289,21 +2766,31 @@
 
         const isVideo = p.Content_Type === 'Video';
         const isFullEditor = Boolean(u.canEditAll); // Andrew (SMM) & Kaleb (Marketing Manager)
+        const isKalebUser = u.workspaceTab === 'kaleb';
         const isEricaVideoEdit = !isFullEditor && u.workspaceTab === 'video' && isVideo && p.Master_Status !== 'Posted';
         const isAikoThumbEdit = !isFullEditor && u.workspaceTab === 'aiko' && isVideo && p.Master_Status !== 'Posted';
 
         const revBanner =
-          p.Kaleb_Approval === 'Changes Requested' && p.Kaleb_Notes
-            ? '<div class="p-3.5 rounded-xl bg-[#C83E37]/10 border border-[#C83E37]/40 amb-caption text-[#4D4C4C]"><strong class="text-[#C83E37] uppercase block mb-0.5">Kaleb Revision Note (' + escapeHtml(p.Revision_Target || 'General') + '):</strong>' + escapeHtml(p.Kaleb_Notes) + '</div>'
+          (p.Kaleb_Approval === 'Changes Requested' || p.Revision_Target === 'Unapproved by Kaleb') && p.Kaleb_Notes
+            ? '<div class="p-3.5 rounded-xl bg-[#C83E37]/10 border border-[#C83E37]/40 amb-caption text-[#4D4C4C]"><strong class="text-[#C83E37] uppercase block mb-0.5">Kaleb Feedback (' + escapeHtml(p.Revision_Target || 'General') + '):</strong>' + escapeHtml(p.Kaleb_Notes) + '</div>'
+            : '';
+
+        const kalebApprovedBanner =
+          isKalebUser && p.Master_Status === 'Approved'
+            ? '<div class="p-4 rounded-xl bg-[#D97706]/10 border border-[#D97706]/40 flex flex-wrap items-center justify-between gap-3">' +
+              '<div class="amb-caption text-[#4D4C4C]"><strong class="text-[#2B2A2A] block">Currently Approved for Publishing</strong>Need to hold or send back changes? Unapprove with notes below.</div>' +
+              '<button type="button" data-action="open-unapprove-modal" data-post-id="' + escapeHtml(p.Post_ID) + '" class="px-4 py-2 rounded-xl amb-caption font-bold uppercase tracking-wider bg-[#D97706] text-[#FEFEFE] hover:bg-[#C83E37] transition cursor-pointer">Unapprove with Notes</button>' +
+              '</div>'
             : '';
 
         let bodyHtml = '';
 
-        // CASE 1: Andrew (SMM) or Kaleb (Marketing Manager) -> Full Access to Edit All Data
+        // CASE 1: Andrew (SMM) or Kaleb (Marketing Manager) -> Full Access to Edit & Delete All Data
         if (isFullEditor) {
           const photosCount = parsePhotoList(p.Photo_URLs).length;
           bodyHtml =
             '<form id="drawerEditForm" data-form-type="drawer-save-full" data-post-id="' + escapeHtml(p.Post_ID) + '" class="space-y-5">' +
+            kalebApprovedBanner +
             revBanner +
             '<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">' +
             '<div class="sm:col-span-2"><label class="block amb-caption font-bold text-[#4D4C4C] mb-1">Post Title *</label>' +
@@ -2360,10 +2847,12 @@
 
           bodyHtml +=
             '<div class="pt-4 border-t border-[#8C8F94]/30 flex flex-wrap items-center justify-between gap-2">' +
+            '<button type="button" data-action="prompt-delete-post" data-post-id="' + escapeHtml(p.Post_ID) + '" class="px-4 py-2.5 rounded-xl amb-caption font-bold border border-[#C83E37] text-[#C83E37] hover:bg-[#C83E37] hover:text-[#FEFEFE] transition cursor-pointer">Delete Project</button>' +
+            '<div class="flex flex-wrap items-center gap-2">' +
             '<button type="button" data-action="drawer-save-draft" data-post-id="' + escapeHtml(p.Post_ID) + '" class="px-4 py-2.5 rounded-xl amb-caption font-bold border border-[#8C8F94] text-[#4D4C4C] hover:bg-[#F4F5F6] cursor-pointer">Save Changes</button>' +
             '<button type="submit" class="px-5 py-2.5 rounded-xl amb-caption font-bold uppercase tracking-wider bg-[#478B02] text-[#FEFEFE] hover:bg-[#73B134] shadow-sm cursor-pointer">' +
             (isVideo ? 'Save &amp; Mark Copy Ready &rarr;' : "Save &amp; Send to Kaleb's Queue &rarr;") +
-            '</button></div></form>';
+            '</button></div></div></form>';
         }
         // CASE 2: Erica (Video Editor) on a Video Post -> Can ONLY edit Working Title, Publish Date, Video URL, Kaleb's Brief
         else if (isEricaVideoEdit) {
@@ -2455,6 +2944,7 @@
         backdrop.classList.remove('hidden', 'pointer-events-none');
         drawer.classList.remove('hidden', 'pointer-events-none');
         drawer.classList.add('flex');
+        refreshAllTextareas(drawer);
       }
 
       function closePostDrawer() {
@@ -2791,6 +3281,88 @@
           case 'set-type-filter': {
             state.typeFilter = trigger.getAttribute('data-filter') || 'All';
             renderApp();
+            break;
+          }
+
+          case 'set-cal-mode': {
+            state.calendarMode = trigger.getAttribute('data-mode') === 'week' ? 'week' : 'month';
+            renderApp();
+            break;
+          }
+
+          case 'cal-today': {
+            state.calendarCursor = new Date();
+            renderApp();
+            break;
+          }
+
+          case 'cal-prev': {
+            const c = state.calendarCursor || new Date();
+            state.calendarCursor =
+              state.calendarMode === 'week'
+                ? new Date(c.getFullYear(), c.getMonth(), c.getDate() - 7)
+                : new Date(c.getFullYear(), c.getMonth() - 1, 1);
+            renderApp();
+            break;
+          }
+
+          case 'cal-next': {
+            const c = state.calendarCursor || new Date();
+            state.calendarCursor =
+              state.calendarMode === 'week'
+                ? new Date(c.getFullYear(), c.getMonth(), c.getDate() + 7)
+                : new Date(c.getFullYear(), c.getMonth() + 1, 1);
+            renderApp();
+            break;
+          }
+
+          case 'schedule-video-on-date': {
+            e.stopPropagation();
+            if (!state.currentUser || !state.currentUser.canSubmitVideo) break;
+            document.getElementById('submitVideoForm').reset();
+            document.getElementById('vidPublishDate').value = trigger.getAttribute('data-date') || todayPlusDays(7);
+            showOverlayModal('submitVideoModal', true);
+            break;
+          }
+
+          case 'schedule-photo-on-date': {
+            e.stopPropagation();
+            if (!state.currentUser || !state.currentUser.canCreatePhoto) break;
+            document.getElementById('newPhotoForm').reset();
+            document.getElementById('photoDate').value = trigger.getAttribute('data-date') || todayPlusDays(5);
+            updatePhotoModalCounter();
+            showOverlayModal('newPhotoModal', true);
+            break;
+          }
+
+          case 'prompt-delete-post': {
+            e.stopPropagation();
+            openDeleteConfirmModal(postId);
+            break;
+          }
+
+          case 'close-delete-modal': {
+            closeDeleteConfirmModal();
+            break;
+          }
+
+          case 'confirm-delete-post': {
+            const targetId = state.pendingDeletePostId;
+            closeDeleteConfirmModal();
+            if (targetId) {
+              await deletePostRecord(targetId);
+            }
+            break;
+          }
+
+          case 'open-unapprove-modal': {
+            e.stopPropagation();
+            openUnapproveModal(postId);
+            break;
+          }
+
+          case 'close-unapprove-modal': {
+            closeUnapproveModal();
             break;
           }
 
@@ -3215,6 +3787,71 @@
           return;
         }
 
+        // 2B. Marketing Manager Kaleb Unapproves an Approved Post with Notes
+        if (form.id === 'unapproveForm') {
+          e.preventDefault();
+          if (state.currentUser.workspaceTab !== 'kaleb') return;
+          const targetId = state.pendingUnapprovePostId;
+          const targetPost = state.posts.find((p) => p.Post_ID === targetId);
+          if (!targetPost) return;
+
+          const notes = document.getElementById('unapproveNotesInput').value.trim();
+          const destEl = document.querySelector('input[name="unapproveDestination"]:checked');
+          const dest = destEl ? destEl.value : 'revision';
+
+          if (dest === 'queue') {
+            closeUnapproveModal();
+            closePostDrawer();
+            await savePostRecord(targetId, {
+              Master_Status: 'Pending Approval',
+              Kaleb_Approval: 'Pending',
+              Revision_Target: 'Unapproved by Kaleb',
+              Kaleb_Notes: notes,
+            });
+            showToast(targetId + " unapproved and returned to Kaleb's Queue with notes.", 'info');
+            return;
+          }
+
+          if (targetPost.Content_Type === 'Photo') {
+            closeUnapproveModal();
+            closePostDrawer();
+            await savePostRecord(targetId, {
+              Master_Status: 'In Production',
+              Kaleb_Approval: 'Changes Requested',
+              Revision_Target: 'Copy / Photos',
+              Copy_Status: 'Revision',
+              Kaleb_Notes: notes,
+            });
+            showToast(targetId + " unapproved and routed back to Andrew's Workspace.", 'info');
+            return;
+          }
+
+          const cCopy = document.getElementById('unappCopy').checked;
+          const cThumb = document.getElementById('unappThumb').checked;
+          const cVid = document.getElementById('unappVideo').checked;
+          if (!cCopy && !cThumb && !cVid) {
+            showToast('Select at least one revision target (Copy, Thumbnails, or Video).', 'error');
+            return;
+          }
+
+          const targets = [];
+          const upd = {
+            Master_Status: 'In Production',
+            Kaleb_Approval: 'Changes Requested',
+            Kaleb_Notes: notes,
+          };
+          if (cCopy) { targets.push('Copy'); upd.Copy_Status = 'Revision'; }
+          if (cThumb) { targets.push('Thumbnail'); upd.Thumb_Status = 'Revision'; }
+          if (cVid) { targets.push('Video'); upd.Video_Status = 'Revision'; }
+          upd.Revision_Target = targets.join(', ');
+
+          closeUnapproveModal();
+          closePostDrawer();
+          await savePostRecord(targetId, upd, false);
+          showToast(targetId + ' unapproved and routed to: ' + targets.join(', ') + '.', 'info');
+          return;
+        }
+
         const formType = form.getAttribute('data-form-type');
         const postId = form.getAttribute('data-post-id');
         if (!formType || !postId) return;
@@ -3388,6 +4025,9 @@
 
       // Delegated Live Input & Change Listeners
       document.addEventListener('input', function (e) {
+        if (e.target && e.target.tagName === 'TEXTAREA') {
+          autoResizeTextarea(e.target);
+        }
         if (e.target.id === 'photoUrlsInput') {
           updatePhotoModalCounter();
         } else if (e.target.id === 'drawerPhotoUrls') {
@@ -3406,10 +4046,25 @@
         }
       });
 
+      document.addEventListener('paste', function (e) {
+        if (e.target && e.target.tagName === 'TEXTAREA') {
+          const ta = e.target;
+          setTimeout(function () {
+            autoResizeTextarea(ta);
+          }, 0);
+        }
+      });
+
+      window.addEventListener('resize', function () {
+        refreshAllTextareas(document);
+      });
+
       document.addEventListener('change', function (e) {
         if (e.target.id === 'calendarStatusSelect') {
           state.statusFilter = e.target.value;
           renderApp();
+        } else if (e.target.name === 'unapproveDestination') {
+          syncUnapproveTargetsVisibility();
         }
       });
 
@@ -3422,6 +4077,8 @@
             closeLightboxInspector();
             return;
           }
+          closeDeleteConfirmModal();
+          closeUnapproveModal();
           closePostDrawer();
           showOverlayModal('submitVideoModal', false);
           showOverlayModal('newPhotoModal', false);
