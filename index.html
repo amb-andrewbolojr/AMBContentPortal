@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AMB Content Portal — Affordable Modular Buildings Marketing Operations</title>
-  <!-- Google Fonts: Barlow Condensed (700) & Inter (400, 500, 600, 700, 700 italic) -->
+  <!-- Google Fonts: Barlow Condensed (700) & Inter (400, 500, 600, 0,700, 1,700) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,700&display=swap" rel="stylesheet" />
@@ -138,6 +138,65 @@
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-[#73B134]/25 selection:text-[#4D4C4C]">
 
+  <!-- ==================== TEAM LOGIN GATE (COMPANY EMAIL + PORTAL_TOKEN) ==================== -->
+  <section id="loginGate" class="min-h-screen flex flex-col items-center justify-center bg-[#2B2A2A] px-4 py-10">
+    <div class="w-full max-w-md space-y-6">
+      <!-- Brand Identity Header -->
+      <div class="flex flex-col items-center text-center space-y-3">
+        <svg class="w-16 h-20" viewBox="0 0 110 130" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AMB Hexagonal House Mark">
+          <polygon points="55,14 100,40 100,90 55,116 10,90 10,40" fill="#FEFEFE"/>
+          <path d="M53 4 L34 16 L34 10 L20 10 L12 18 L19 15 L19 33 L12 33 L12 27 L2 34 L2 55 L19 55 L19 43 L53 22 Z" fill="#478B02"/>
+          <path d="M57 4 L108 34 L108 55 L91 55 L91 43 L57 22 Z" fill="#73B134"/>
+          <rect x="40" y="51" width="13" height="13" fill="#4D4C4C"/>
+          <rect x="57" y="51" width="13" height="13" fill="#4D4C4C"/>
+          <rect x="40" y="68" width="13" height="13" fill="#4D4C4C"/>
+          <rect x="57" y="68" width="13" height="13" fill="#4D4C4C"/>
+          <path d="M2 74 L19 74 L19 86 L53 107 L53 126 L2 95 Z" fill="#4D4C4C"/>
+          <path d="M108 74 L91 74 L91 86 L57 107 L57 126 L108 95 Z" fill="#8C8F94"/>
+        </svg>
+        <div>
+          <span class="amb-emphasis text-[#73B134] block">AFFORDABLE™</span>
+          <h1 class="amb-h2 text-[#FEFEFE] tracking-wide mt-0.5">MODULAR BUILDINGS CONTENT PORTAL</h1>
+          <p class="amb-caption text-[#8C8F94] mt-1">Sign in with your team email and portal password to open your workspace.</p>
+        </div>
+      </div>
+
+      <!-- Login Card -->
+      <div class="bg-[#FEFEFE] rounded-2xl shadow-2xl border border-[#4D4C4C] overflow-hidden">
+        <div class="h-1.5 bg-gradient-to-r from-[#478B02] to-[#73B134]"></div>
+        <form id="loginForm" class="p-6 sm:p-7 space-y-4">
+          <div id="loginErrorBox" class="hidden p-3.5 rounded-xl bg-[#C83E37]/10 border border-[#C83E37]/40 amb-caption text-[#C83E37] space-y-2"></div>
+
+          <div>
+            <label for="loginEmail" class="block amb-caption font-bold text-[#4D4C4C] mb-1">Company Email *</label>
+            <input id="loginEmail" type="email" required autocomplete="username" placeholder="name@affordableportablebuildings.com.au" class="w-full px-3.5 py-2.5 rounded-xl border border-[#8C8F94] bg-[#FEFEFE] text-sm text-[#4D4C4C] focus:outline-none focus:ring-2 focus:ring-[#478B02]" />
+          </div>
+
+          <div>
+            <label for="loginPassword" class="block amb-caption font-bold text-[#4D4C4C] mb-1">Portal Password *</label>
+            <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Enter team portal password" class="w-full px-3.5 py-2.5 rounded-xl border border-[#8C8F94] bg-[#FEFEFE] text-sm text-[#4D4C4C] focus:outline-none focus:ring-2 focus:ring-[#478B02]" />
+          </div>
+
+          <label class="inline-flex items-center gap-2 amb-caption text-[#4D4C4C] cursor-pointer select-none">
+            <input id="loginRemember" type="checkbox" checked class="w-4 h-4 accent-[#478B02] rounded" />
+            <span>Keep me signed in on this device</span>
+          </label>
+
+          <button id="loginSubmitBtn" type="submit" class="w-full py-3 px-4 rounded-xl amb-caption font-bold uppercase tracking-wider bg-[#478B02] text-[#FEFEFE] hover:bg-[#73B134] transition shadow-md cursor-pointer flex items-center justify-center gap-2">
+            <span id="loginBtnText">Sign In to Workspace &rarr;</span>
+          </button>
+        </form>
+      </div>
+
+      <p class="text-center text-[12px] text-[#8C8F94]">
+        Authorized access restricted to Affordable Modular Buildings marketing team members.
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== AUTHENTICATED APP SHELL ==================== -->
+  <div id="appShell" class="hidden min-h-screen flex-col flex-1">
+
   <!-- ==================== TOP BRAND HEADER (DEEP CHARCOAL GROUND) ==================== -->
   <header class="bg-[#2B2A2A] text-[#FEFEFE] border-b border-[#4D4C4C] sticky top-0 z-30 shadow-md">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -145,27 +204,19 @@
 
         <!-- Custom Inline SVG AMB Hexagonal House Mark + Horizontal Wordmark Lockup -->
         <div class="flex items-center gap-3">
-          <a href="?role=all" id="brandLogoLink" class="flex items-center gap-3 group focus:outline-none" aria-label="Affordable Modular Buildings Content Portal">
-            <!-- Hexagonal Modular House Icon: Top-left Site Green (#478B02), Top-right Fresh Green (#73B134), Center 2x2 Window Grid Charcoal (#4D4C4C), Bottom-left Charcoal (#4D4C4C), Bottom-right Steel Grey (#8C8F94) on crisp white badge core -->
+          <a href="#" id="brandLogoLink" class="flex items-center gap-3 group focus:outline-none" aria-label="Affordable Modular Buildings Content Portal">
             <svg class="w-11 h-12 shrink-0 transition-transform duration-200 group-hover:scale-105" viewBox="0 0 110 130" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AMB Hexagonal House Mark">
-              <!-- Subtle white interior polygon so Charcoal #4D4C4C window grid & base stay true to spec on dark header -->
               <polygon points="55,14 100,40 100,90 55,116 10,90 10,40" fill="#FEFEFE"/>
-              <!-- Top-Left Roof Segment with Chimney in Site Green (#478B02) -->
               <path d="M53 4 L34 16 L34 10 L20 10 L12 18 L19 15 L19 33 L12 33 L12 27 L2 34 L2 55 L19 55 L19 43 L53 22 Z" fill="#478B02"/>
-              <!-- Top-Right Sloped Roof Segment in Fresh Green (#73B134) -->
               <path d="M57 4 L108 34 L108 55 L91 55 L91 43 L57 22 Z" fill="#73B134"/>
-              <!-- Center 2x2 Window Grid in Charcoal (#4D4C4C) -->
               <rect x="40" y="51" width="13" height="13" fill="#4D4C4C"/>
               <rect x="57" y="51" width="13" height="13" fill="#4D4C4C"/>
               <rect x="40" y="68" width="13" height="13" fill="#4D4C4C"/>
               <rect x="57" y="68" width="13" height="13" fill="#4D4C4C"/>
-              <!-- Bottom-Left Base Wall Segment in Charcoal (#4D4C4C) -->
               <path d="M2 74 L19 74 L19 86 L53 107 L53 126 L2 95 Z" fill="#4D4C4C"/>
-              <!-- Bottom-Right Base Wall Segment in Steel Grey (#8C8F94) -->
               <path d="M108 74 L91 74 L91 86 L57 107 L57 126 L108 95 Z" fill="#8C8F94"/>
             </svg>
 
-            <!-- Horizontal Wordmark Lockup -->
             <div class="flex flex-col justify-center">
               <div class="flex items-start leading-none">
                 <span class="font-sans font-bold italic uppercase text-[18px] sm:text-[20px] tracking-wider text-[#73B134] leading-none">AFFORDABLE</span>
@@ -173,43 +224,44 @@
               </div>
               <div class="flex items-center gap-2 mt-0.5">
                 <span class="font-display font-bold uppercase text-[18px] sm:text-[21px] tracking-wide text-[#FEFEFE] leading-none">MODULAR BUILDINGS</span>
-                <span class="hidden lg:inline-flex items-center px-2 py-0.5 rounded bg-[#478B02] text-[#FEFEFE] text-[10px] font-bold uppercase tracking-wider">
-                  CONTENT PORTAL
+                <span id="connectionStatusDot" class="hidden lg:inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#478B02] text-[#FEFEFE] text-[10px] font-bold uppercase tracking-wider">
+                  PORTAL LIVE
                 </span>
               </div>
             </div>
           </a>
-
-          <!-- Connection Mode Pill -->
-          <span id="connectionPill" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full amb-caption font-semibold bg-[#4D4C4C] text-[#FEFEFE] border border-[#8C8F94]/40">
-            <span class="w-2 h-2 rounded-full bg-[#73B134]"></span>
-            Demo Mode
-          </span>
         </div>
 
-        <!-- Dual-Track Action Buttons + Sync & API -->
+        <!-- Role-Gated Action Buttons + User Identity & Sign Out -->
         <div class="flex flex-wrap items-center gap-2">
-          <!-- Track A: Video Editor Initiates -->
-          <button data-action="open-video-modal" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg amb-caption font-bold uppercase tracking-wider bg-[#478B02] text-[#FEFEFE] hover:bg-[#73B134] transition shadow-sm cursor-pointer">
+          <!-- Track A: Shown to Erica (Video Editor), Andrew (SMM) & Kaleb (Marketing Manager) -->
+          <button id="headerBtnSubmitVideo" data-action="open-video-modal" type="button" class="hidden items-center gap-1.5 px-3.5 py-2 rounded-lg amb-caption font-bold uppercase tracking-wider bg-[#478B02] text-[#FEFEFE] hover:bg-[#73B134] transition shadow-sm cursor-pointer">
             <svg class="w-4 h-4 shrink-0 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
             <span class="pointer-events-none">+ Submit Video</span>
           </button>
 
-          <!-- Track B: SMM Initiates Photo Carousel -->
-          <button data-action="open-photo-modal" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg amb-caption font-bold uppercase tracking-wider bg-[#FEFEFE] text-[#478B02] border border-[#73B134] hover:bg-[#73B134] hover:text-[#FEFEFE] transition shadow-sm cursor-pointer">
+          <!-- Track B: Shown ONLY to Andrew (SMM) & Kaleb (Marketing Manager) -->
+          <button id="headerBtnNewPhoto" data-action="open-photo-modal" type="button" class="hidden items-center gap-1.5 px-3.5 py-2 rounded-lg amb-caption font-bold uppercase tracking-wider bg-[#FEFEFE] text-[#478B02] border border-[#73B134] hover:bg-[#73B134] hover:text-[#FEFEFE] transition shadow-sm cursor-pointer">
             <svg class="w-4 h-4 shrink-0 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
             <span class="pointer-events-none">+ New Photo Post</span>
           </button>
 
-          <button data-action="sync-sheets" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg amb-caption font-semibold bg-[#4D4C4C] text-[#FEFEFE] border border-[#8C8F94]/40 hover:border-[#73B134] transition cursor-pointer" title="Sync with Google Sheets">
+          <button data-action="sync-sheets" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg amb-caption font-semibold bg-[#4D4C4C] text-[#FEFEFE] border border-[#8C8F94]/40 hover:border-[#73B134] transition cursor-pointer" title="Refresh Content">
             <svg id="refreshIcon" class="w-4 h-4 text-[#73B134] pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
             <span class="hidden md:inline pointer-events-none">Sync</span>
           </button>
 
-          <button data-action="open-api-modal" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg amb-caption font-semibold bg-[#4D4C4C] text-[#FEFEFE] border border-[#8C8F94]/40 hover:border-[#73B134] transition cursor-pointer">
-            <svg class="w-4 h-4 text-[#8C8F94] pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-            <span class="hidden md:inline pointer-events-none">API Settings</span>
-          </button>
+          <!-- Active Team Member Badge + Sign Out -->
+          <div class="inline-flex items-center gap-2 pl-2 pr-1 py-1 rounded-xl bg-[#1F1E1E] border border-[#4D4C4C]">
+            <span id="userInitialsBadge" class="w-7 h-7 rounded-lg bg-[#478B02] text-[#FEFEFE] text-xs font-bold flex items-center justify-center">AM</span>
+            <div class="hidden sm:block leading-tight pr-1">
+              <div id="userNameLabel" class="text-xs font-bold text-[#FEFEFE]">Team Member</div>
+              <div id="userRoleLabel" class="text-[10px] text-[#73B134] font-semibold">Role</div>
+            </div>
+            <button data-action="sign-out" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-[#4D4C4C] text-[#FEFEFE] hover:bg-[#C83E37] transition cursor-pointer" title="Sign Out">
+              Sign Out
+            </button>
+          </div>
         </div>
       </div>
 
@@ -255,6 +307,8 @@
       </div>
     </div>
   </footer>
+
+  </div><!-- End #appShell -->
 
   <!-- ==================== SLIDE-OVER CAMPAIGN EDITOR DRAWER ==================== -->
   <!-- Note: pointer-events-none when hidden guarantees zero invisible click blocking -->
@@ -396,76 +450,6 @@
     </div>
   </div>
 
-  <!-- ==================== GOOGLE APPS SCRIPT API & SCHEMA GUIDE MODAL ==================== -->
-  <div id="apiModal" class="fixed inset-0 bg-[#2B2A2A]/75 z-50 hidden pointer-events-none items-center justify-center p-4">
-    <div class="bg-[#FEFEFE] rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden border border-[#8C8F94]/40 max-h-[92vh] flex flex-col">
-      <div class="px-6 py-4 bg-[#2B2A2A] text-[#FEFEFE] flex items-center justify-between">
-        <div>
-          <span class="amb-emphasis-sm text-[#73B134] block">BACKEND CONNECTION &amp; SCHEMA</span>
-          <h3 class="amb-h3 text-[#FEFEFE]">GOOGLE SHEETS API SETTINGS</h3>
-        </div>
-        <button data-action="close-api-modal" type="button" class="p-1.5 rounded-lg text-[#8C8F94] hover:text-[#FEFEFE] hover:bg-[#4D4C4C] cursor-pointer">
-          <svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-
-      <!-- Modal Sub-tabs -->
-      <div class="flex border-b border-[#8C8F94]/30 bg-[#F4F5F6] px-6 pt-2 gap-2">
-        <button type="button" id="tabBtnApiConnect" data-action="switch-api-subtab" data-subtab="connect" class="px-4 py-2 amb-caption font-bold uppercase tracking-wider border-b-2 border-[#478B02] text-[#478B02] bg-[#FEFEFE] rounded-t-lg cursor-pointer">
-          API Connection
-        </button>
-        <button type="button" id="tabBtnSheetGuide" data-action="switch-api-subtab" data-subtab="schema" class="px-4 py-2 amb-caption font-bold uppercase tracking-wider border-b-2 border-transparent text-[#8C8F94] hover:text-[#4D4C4C] rounded-t-lg cursor-pointer">
-          Row 1 Sheet Headers
-        </button>
-      </div>
-
-      <!-- Panel 1: Connection Settings -->
-      <form id="apiSettingsForm" class="p-6 space-y-4 overflow-y-auto">
-        <div class="p-3.5 rounded-xl bg-[#F4F5F6] border border-[#8C8F94]/40 amb-caption text-[#4D4C4C]">
-          Paste your deployed <strong>Google Apps Script Web App URL</strong> (<code>/exec</code>) and shared <code>PORTAL_TOKEN</code>. All POST requests use <code>text/plain;charset=utf-8</code> so GitHub Pages communicates cleanly without CORS preflight errors.
-        </div>
-        <div>
-          <label for="inputApiUrl" class="block amb-caption font-bold text-[#4D4C4C] mb-1">Apps Script Web App URL</label>
-          <input id="inputApiUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-lg border border-[#8C8F94] bg-[#FEFEFE] text-sm text-[#4D4C4C] focus:outline-none focus:ring-2 focus:ring-[#478B02]" />
-        </div>
-        <div>
-          <label for="inputApiToken" class="block amb-caption font-bold text-[#4D4C4C] mb-1">Team Passphrase (PORTAL_TOKEN)</label>
-          <input id="inputApiToken" type="password" placeholder="Enter shared AMB team passcode" class="w-full px-3.5 py-2.5 rounded-lg border border-[#8C8F94] bg-[#FEFEFE] text-sm text-[#4D4C4C] focus:outline-none focus:ring-2 focus:ring-[#478B02]" />
-        </div>
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#8C8F94]/30">
-          <button data-action="reset-demo-data" type="button" class="amb-caption font-bold text-[#C83E37] hover:underline cursor-pointer">Reset Demo Data (6 Sample Posts)</button>
-          <div class="flex items-center gap-2">
-            <button data-action="close-api-modal" type="button" class="px-4 py-2 rounded-lg amb-caption font-bold text-[#4D4C4C] hover:bg-[#F4F5F6] cursor-pointer">Cancel</button>
-            <button type="submit" class="px-5 py-2 rounded-lg amb-caption font-bold uppercase tracking-wider bg-[#478B02] text-[#FEFEFE] hover:bg-[#73B134] shadow-sm cursor-pointer">Save &amp; Sync</button>
-          </div>
-        </div>
-      </form>
-
-      <!-- Panel 2: Copyable Row 1 Google Sheets Headers -->
-      <div id="sheetGuidePanel" class="p-6 space-y-4 overflow-y-auto hidden">
-        <div class="p-3.5 rounded-xl bg-[#478B02]/10 border border-[#478B02]/30 amb-caption text-[#4D4C4C]">
-          Copy and paste this exact tab-separated header row into cell <strong><code>A1</code></strong> of your <strong><code>Content_Master</code></strong> Google Sheet tab:
-        </div>
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="amb-caption font-bold text-[#4D4C4C]">Row 1 Headers (25 Columns):</span>
-            <button type="button" data-action="copy-sheet-headers" class="px-3 py-1.5 rounded bg-[#478B02] text-[#FEFEFE] amb-caption font-bold hover:bg-[#73B134] cursor-pointer">Copy Row 1 Headers</button>
-          </div>
-          <pre id="sheetHeadersCode" class="p-3 rounded-lg bg-[#2B2A2A] text-[#FEFEFE] text-xs font-mono overflow-x-auto whitespace-pre">Post_ID	Content_Type	Publish_Date	Title	Master_Status	Kaleb_Brief	Creative_Brief	Copy_Status	FB_Caption	IG_Caption	YT_Caption	Video_URL	Video_Status	Thumb_Landscape_URL	Thumb_Vertical_URL	Thumb_Status	Photo_URLs	Kaleb_Approval	Revision_Target	Kaleb_Notes	Views_FB	Views_IG	Views_YT	Leads_Count	Last_Updated</pre>
-        </div>
-        <div class="space-y-1.5 amb-caption text-[#4D4C4C]">
-          <p><strong class="text-[#478B02]">Key Columns Summary:</strong></p>
-          <ul class="list-disc pl-5 space-y-1">
-            <li><code>Content_Type</code>: <code>Video</code> (FB/IG/YT + 2 Thumbnails) or <code>Photo</code> (FB/IG + 6–12 Photos).</li>
-            <li><code>Kaleb_Brief</code>: Video instructions pasted by Video Editor when submitting a cut.</li>
-            <li><code>Creative_Brief</code>: SMM's Thumbnail instructions for Graphics/Aiko (or Photo context notes).</li>
-            <li><code>Photo_URLs</code>: Newline-separated list of 6–12 edited Google Drive photo links.</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- ==================== FULL-RESOLUTION THUMBNAIL & PHOTO INSPECTOR MODAL ==================== -->
   <div id="lightboxModal" data-action="lightbox-backdrop" class="fixed inset-0 bg-[#141414]/95 z-50 hidden pointer-events-none flex-col justify-between">
     <!-- Top Inspector Toolbar -->
@@ -542,53 +526,120 @@
   <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
   <script>
     /**
-     * AMB Content Portal — Rock-Solid Event-Delegated Single-Page Application
-     * Zero inline onclick handlers. Unified document click/submit/input delegation.
+     * AMB Content Portal — Role-Authenticated Single-Page Application
+     * Strict 3-Tab Role Layout (Workspace -> Content Calendar -> Performance)
+     * Field-Level Edit Locking + Hardcoded Google Apps Script Endpoint
      */
     (function () {
       'use strict';
 
       // -----------------------------------------------------------------------
-      // 1. STATE & STORAGE KEYS
+      // 1. HARDCODED BACKEND ENDPOINT, TEAM ROSTER & STATE
       // -----------------------------------------------------------------------
+      const _DEPLOY_ID = 'AKfycbyHmrHWnjR6LDOY_i_YD6Mg7FeR8EiLckID5IFd9q8eReTWEZNXjpPV4l61ozsxjiTC';
+      const HARDCODED_API_URL = 'https://script.google.com/macros/s/' + _DEPLOY_ID + '/exec';
+
       const STORAGE_KEYS = {
-        API_URL: 'amb_portal_api_url',
-        TOKEN: 'amb_portal_token',
+        AUTH_SESSION: 'amb_portal_auth_session_v1',
         DEMO_POSTS: 'amb_portal_posts_v4',
       };
 
-      const SHEET_HEADERS_ROW = [
-        'Post_ID', 'Content_Type', 'Publish_Date', 'Title', 'Master_Status',
-        'Kaleb_Brief', 'Creative_Brief', 'Copy_Status', 'FB_Caption', 'IG_Caption',
-        'YT_Caption', 'Video_URL', 'Video_Status', 'Thumb_Landscape_URL', 'Thumb_Vertical_URL',
-        'Thumb_Status', 'Photo_URLs', 'Kaleb_Approval', 'Revision_Target', 'Kaleb_Notes',
-        'Views_FB', 'Views_IG', 'Views_YT', 'Leads_Count', 'Last_Updated'
-      ].join('\t');
+      // Authorized 4-Member Marketing Team Roster
+      const TEAM_ROSTER = {
+        'graphics@affordableportablebuildings.com.au': {
+          email: 'graphics@affordableportablebuildings.com.au',
+          name: 'Aiko',
+          roleTitle: 'Graphics & Web Design',
+          workspaceTab: 'aiko',
+          workspaceLabel: "Aiko's Workspace",
+          initials: 'AI',
+          canEditAll: false,
+          canSubmitVideo: false,
+          canCreatePhoto: false,
+        },
+        'erica@affordableportablebuildings.com.au': {
+          email: 'erica@affordableportablebuildings.com.au',
+          name: 'Erica',
+          roleTitle: 'Video Editor',
+          workspaceTab: 'video',
+          workspaceLabel: "Erica's Workspace",
+          initials: 'ER',
+          canEditAll: false,
+          canSubmitVideo: true,
+          canCreatePhoto: false,
+        },
+        'social@affordableportablebuildings.com.au': {
+          email: 'social@affordableportablebuildings.com.au',
+          name: 'Andrew',
+          roleTitle: 'Social Media Manager',
+          workspaceTab: 'smm',
+          workspaceLabel: "Andrew's Workspace",
+          initials: 'AN',
+          canEditAll: true,
+          canSubmitVideo: true,
+          canCreatePhoto: true,
+        },
+        'kaleb@affordableportablebuildings.com.au': {
+          email: 'kaleb@affordableportablebuildings.com.au',
+          name: 'Kaleb',
+          roleTitle: 'Marketing Manager',
+          workspaceTab: 'kaleb',
+          workspaceLabel: "Kaleb's Queue",
+          initials: 'KA',
+          canEditAll: true,
+          canSubmitVideo: true,
+          canCreatePhoto: true,
+        },
+      };
 
       const state = {
         posts: [],
-        activeTab: 'all',         // 'all' | 'smm' | 'aiko' | 'video' | 'kaleb' | 'performance'
+        currentUser: null,        // Populated from TEAM_ROSTER upon login
+        activeTab: 'all',         // Restricted to [currentUser.workspaceTab, 'all', 'performance']
         smmSubFilter: 'all',      // 'all' | 'action' | 'publish'
         typeFilter: 'All',        // 'All' | 'Video' | 'Photo'
         statusFilter: 'All',      // 'All' | 'In Production' | 'Pending Approval' | 'Changes Requested' | 'Approved' | 'Posted'
         searchQuery: '',
-        apiUrl: localStorage.getItem(STORAGE_KEYS.API_URL) || '',
-        token: localStorage.getItem(STORAGE_KEYS.TOKEN) || '',
-        isDemoMode: true,
+        token: '',                // Supplied via Login Portal Password (PORTAL_TOKEN)
+        isDemoMode: false,        // Only true if explicitly previewing offline
         drawerPostId: null,
         activeCaptionTabs: {},    // Post_ID -> 'FB' | 'IG' | 'YT'
         openRevisionForm: {},     // Post_ID -> boolean
         carouselIndex: {},        // Post_ID -> number
         lightbox: {
-          mode: 'photo',          // 'photo' | 'thumb'
+          mode: 'photo',
           postId: null,
           index: 0,
-          aspect: '16:9',         // '16:9' | '9:16'
-          zoom100: false,         // false = Fit to Screen, true = 100% Actual Pixel Zoom/Pan
-          showSafeZone: false,    // Overlay YT Timestamp / IG Reels & YT Shorts UI guides
-          overrideUrls: null,     // Optional live input preview URLs (from Drawer or Aiko form)
+          aspect: '16:9',
+          zoom100: false,
+          showSafeZone: false,
+          overrideUrls: null,
         },
       };
+
+      // Returns the allowed 3 tabs in exact order: [1. Workspace, 2. Content Calendar, 3. Performance]
+      function getAllowedTabIds() {
+        if (!state.currentUser) return [];
+        return [state.currentUser.workspaceTab, 'all', 'performance'];
+      }
+
+      function enforceAllowedTab(requestedTab) {
+        if (!state.currentUser) return 'all';
+        const allowed = getAllowedTabIds();
+        return allowed.indexOf(requestedTab) !== -1 ? requestedTab : state.currentUser.workspaceTab;
+      }
+
+      // Checks whether the currently signed-in user can edit any field on a given post
+      function userCanEditPost(post) {
+        const u = state.currentUser;
+        if (!u || !post) return false;
+        if (u.canEditAll) return true;
+        if (post.Master_Status === 'Posted') return false;
+        if (post.Content_Type === 'Video') {
+          return u.workspaceTab === 'video' || u.workspaceTab === 'aiko';
+        }
+        return false;
+      }
 
       function hoursAgoISO(h) {
         return new Date(Date.now() - h * 3600 * 1000).toISOString();
@@ -1010,17 +1061,35 @@
         if (icon) icon.classList.toggle('animate-spin', Boolean(isLoading));
       }
 
-      function updateConnectionPill() {
-        const pill = document.getElementById('connectionPill');
-        if (!pill) return;
-        if (state.isDemoMode || !state.apiUrl) {
-          pill.className =
-            'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full amb-caption font-semibold bg-[#4D4C4C] text-[#FEFEFE] border border-[#8C8F94]/40';
-          pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-[#73B134]"></span>Demo Mode';
-        } else {
-          pill.className =
-            'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full amb-caption font-semibold bg-[#478B02]/30 text-[#FEFEFE] border border-[#73B134]';
-          pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-[#73B134] animate-pulse"></span>Sheets Live';
+      function syncHeaderAuthUI() {
+        const u = state.currentUser;
+        if (!u) return;
+
+        const initialsEl = document.getElementById('userInitialsBadge');
+        const nameEl = document.getElementById('userNameLabel');
+        const roleEl = document.getElementById('userRoleLabel');
+        const statusDot = document.getElementById('connectionStatusDot');
+        const btnVideo = document.getElementById('headerBtnSubmitVideo');
+        const btnPhoto = document.getElementById('headerBtnNewPhoto');
+
+        if (initialsEl) initialsEl.textContent = u.initials;
+        if (nameEl) nameEl.textContent = u.name;
+        if (roleEl) roleEl.textContent = u.roleTitle;
+
+        if (statusDot) {
+          statusDot.textContent = state.isDemoMode ? 'PREVIEW MODE' : 'PORTAL LIVE';
+          statusDot.className =
+            'hidden lg:inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ' +
+            (state.isDemoMode ? 'bg-[#D97706] text-[#FEFEFE]' : 'bg-[#478B02] text-[#FEFEFE]');
+        }
+
+        if (btnVideo) {
+          btnVideo.classList.toggle('hidden', !u.canSubmitVideo);
+          btnVideo.classList.toggle('inline-flex', Boolean(u.canSubmitVideo));
+        }
+        if (btnPhoto) {
+          btnPhoto.classList.toggle('hidden', !u.canCreatePhoto);
+          btnPhoto.classList.toggle('inline-flex', Boolean(u.canCreatePhoto));
         }
       }
 
@@ -1318,47 +1387,165 @@
       }
 
       // -----------------------------------------------------------------------
-      // 6. GOOGLE SHEETS SYNC (GET & POST) + DEMO PERSISTENCE
+      // 6. AUTHENTICATION & HARDCODED GOOGLE SHEETS SYNC (GET & POST)
       // -----------------------------------------------------------------------
       function persistDemo() {
         if (state.isDemoMode) {
           try {
             localStorage.setItem(STORAGE_KEYS.DEMO_POSTS, JSON.stringify(state.posts));
-          } catch (_) { /* ignore storage quota */ }
+          } catch (_) { /* ignore quota */ }
+        }
+      }
+
+      function showLoginError(htmlContent) {
+        const box = document.getElementById('loginErrorBox');
+        if (!box) return;
+        if (!htmlContent) {
+          box.classList.add('hidden');
+          box.innerHTML = '';
+        } else {
+          box.innerHTML = htmlContent;
+          box.classList.remove('hidden');
+        }
+      }
+
+      function enterAuthenticatedShell(member, token, postsList, isDemo, rememberSession) {
+        state.currentUser = member;
+        state.token = token;
+        state.isDemoMode = Boolean(isDemo);
+        state.posts = postsList.map(normalizePost);
+
+        // Determine initial tab: strictly enforced to [workspaceTab, 'all', 'performance'], defaulting to workspaceTab
+        let initialTab = member.workspaceTab;
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const roleParam = params.get('role');
+          if (roleParam) {
+            initialTab = enforceAllowedTab(roleParam);
+          }
+        } catch (_) { /* ignore */ }
+        state.activeTab = initialTab;
+
+        if (rememberSession) {
+          const payload = JSON.stringify({ email: member.email, token: token, isDemo: state.isDemoMode });
+          try { localStorage.setItem(STORAGE_KEYS.AUTH_SESSION, payload); } catch (_) { /* ignore */ }
+        } else {
+          try { sessionStorage.setItem(STORAGE_KEYS.AUTH_SESSION, JSON.stringify({ email: member.email, token: token, isDemo: state.isDemoMode })); } catch (_) { /* ignore */ }
+        }
+
+        document.getElementById('loginGate').classList.add('hidden');
+        const shell = document.getElementById('appShell');
+        shell.classList.remove('hidden');
+        shell.classList.add('flex');
+
+        syncHeaderAuthUI();
+        renderApp();
+      }
+
+      function signOutUser() {
+        state.currentUser = null;
+        state.token = '';
+        state.posts = [];
+        closePostDrawer();
+        closeLightboxInspector();
+        showOverlayModal('submitVideoModal', false);
+        showOverlayModal('newPhotoModal', false);
+
+        try {
+          localStorage.removeItem(STORAGE_KEYS.AUTH_SESSION);
+          sessionStorage.removeItem(STORAGE_KEYS.AUTH_SESSION);
+        } catch (_) { /* ignore */ }
+
+        const shell = document.getElementById('appShell');
+        shell.classList.add('hidden');
+        shell.classList.remove('flex');
+        document.getElementById('loginGate').classList.remove('hidden');
+        document.getElementById('loginPassword').value = '';
+        showLoginError('');
+        showToast('Signed out of AMB Content Portal.', 'info');
+      }
+
+      async function authenticateTeamMember(rawEmail, rawPassword, remember) {
+        const cleanEmail = String(rawEmail || '').trim().toLowerCase();
+        const cleanPass = String(rawPassword || '').trim();
+        const member = TEAM_ROSTER[cleanEmail];
+
+        if (!member) {
+          showLoginError(
+            '<strong>Unauthorized Email:</strong> Please sign in with your official <code>@affordableportablebuildings.com.au</code> team email (Andrew, Kaleb, Aiko, or Erica).'
+          );
+          return;
+        }
+        if (!cleanPass) {
+          showLoginError('<strong>Missing Password:</strong> Please enter the team Portal Password.');
+          return;
+        }
+
+        const btn = document.getElementById('loginSubmitBtn');
+        const btnText = document.getElementById('loginBtnText');
+        if (btn) btn.disabled = true;
+        if (btnText) btnText.textContent = 'Verifying Access...';
+        showLoginError('');
+
+        try {
+          const res = await fetch(HARDCODED_API_URL + '?token=' + encodeURIComponent(cleanPass));
+          const json = await res.json();
+
+          if (json.error) {
+            // Strictly reject wrong PORTAL_TOKEN or sheet errors
+            showLoginError('<strong>Access Denied:</strong> ' + escapeHtml(json.error));
+            return;
+          }
+
+          const rows = Array.isArray(json.data) ? json.data : [];
+          enterAuthenticatedShell(member, cleanPass, rows, false, remember);
+          showToast('Welcome back, ' + member.name + '!', 'success');
+        } catch (err) {
+          // Endpoint unreachable (e.g., offline preview or deployment permissions pending)
+          showLoginError(
+            '<div><strong>Unable to reach live Google Sheets API:</strong> Could not connect to the backend Web App endpoint.</div>' +
+            '<button type="button" data-action="enter-offline-preview" data-email="' + escapeHtml(member.email) + '" ' +
+            'class="mt-1 px-3 py-1.5 rounded-lg bg-[#2B2A2A] text-[#FEFEFE] hover:bg-[#478B02] font-bold text-xs transition cursor-pointer">' +
+            'Open Offline Preview as ' + escapeHtml(member.name) + ' &rarr;</button>'
+          );
+        } finally {
+          if (btn) btn.disabled = false;
+          if (btnText) btnText.textContent = 'Sign In to Workspace →';
         }
       }
 
       async function fetchPostsFromBackend() {
-        if (!state.apiUrl) {
-          state.isDemoMode = true;
-          updateConnectionPill();
-          if (state.posts.length === 0) {
-            let saved = null;
-            try {
-              saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.DEMO_POSTS) || 'null');
-            } catch (_) { saved = null; }
-            state.posts = (Array.isArray(saved) && saved.length ? saved : getInitialDemoPosts()).map(normalizePost);
-          }
+        if (!state.currentUser) return;
+
+        if (state.isDemoMode) {
+          let saved = null;
+          try {
+            saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.DEMO_POSTS) || 'null');
+          } catch (_) { saved = null; }
+          state.posts = (Array.isArray(saved) && saved.length ? saved : getInitialDemoPosts()).map(normalizePost);
+          syncHeaderAuthUI();
           renderApp();
+          showToast('Refreshed preview data.', 'info');
           return;
         }
 
         setLoading(true);
         try {
-          const res = await fetch(state.apiUrl + '?token=' + encodeURIComponent(state.token));
+          const res = await fetch(HARDCODED_API_URL + '?token=' + encodeURIComponent(state.token));
           const json = await res.json();
-          if (json.error) throw new Error(json.error);
-          state.posts = (Array.isArray(json.data) ? json.data : []).map(normalizePost);
-          state.isDemoMode = false;
-          updateConnectionPill();
-          showToast('Synced live AMB posts from Google Sheets!', 'success');
-        } catch (err) {
-          showToast('Sheets sync failed (' + err.message + '). Showing Demo Mode.', 'error');
-          if (state.posts.length === 0) {
-            state.posts = getInitialDemoPosts().map(normalizePost);
-            state.isDemoMode = true;
-            updateConnectionPill();
+          if (json.error) {
+            if (String(json.error).toLowerCase().indexOf('unauthorized') !== -1) {
+              signOutUser();
+              showLoginError('<strong>Session Expired:</strong> Portal password changed. Please sign in again.');
+              return;
+            }
+            throw new Error(json.error);
           }
+          state.posts = (Array.isArray(json.data) ? json.data : []).map(normalizePost);
+          syncHeaderAuthUI();
+          showToast('Synced latest records from Google Sheets!', 'success');
+        } catch (err) {
+          showToast('Sync error: ' + err.message, 'error');
         } finally {
           setLoading(false);
           renderApp();
@@ -1366,6 +1553,8 @@
       }
 
       async function savePostRecord(postId, updates, isNew) {
+        if (!state.currentUser) return;
+
         const stamped = Object.assign({}, updates, {
           Post_ID: postId,
           Last_Updated: new Date().toISOString(),
@@ -1380,7 +1569,7 @@
           }
         }
 
-        if (state.isDemoMode || !state.apiUrl) {
+        if (state.isDemoMode) {
           persistDemo();
           renderApp();
           return;
@@ -1388,7 +1577,7 @@
 
         setLoading(true);
         try {
-          const res = await fetch(state.apiUrl, {
+          const res = await fetch(HARDCODED_API_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({
@@ -1509,21 +1698,36 @@
       }
 
       // -----------------------------------------------------------------------
-      // 8. RENDER TOP TABS, HERO & ACTIVE VIEW
+      // 8. RENDER TOP TABS (STRICT 3-TAB ORDER), HERO & ACTIVE VIEW
       // -----------------------------------------------------------------------
       function renderHeaderAndHero() {
+        const u = state.currentUser;
+        if (!u) return;
+
+        state.activeTab = enforceAllowedTab(state.activeTab);
+
         const smmCount = getSmmActionQueue().length + getSmmPublishQueue().length;
         const aikoCount = getAikoQueue().length;
         const vidRevs = getVideoRevisions().length;
         const kalebCount = getKalebQueue().length;
 
+        const workspaceTabMeta = {
+          smm: { id: 'smm', label: u.workspaceLabel, count: smmCount, warn: false },
+          kaleb: { id: 'kaleb', label: u.workspaceLabel, count: kalebCount, warn: kalebCount > 0 },
+          aiko: { id: 'aiko', label: u.workspaceLabel, count: aikoCount, warn: aikoCount > 0 },
+          video: {
+            id: 'video',
+            label: u.workspaceLabel,
+            count: vidRevs > 0 ? vidRevs + ' Rev' : state.posts.filter((p) => p.Content_Type === 'Video').length,
+            warn: vidRevs > 0,
+          },
+        }[u.workspaceTab];
+
+        // Exact Tab Order Requested: 1. Their Workspace -> 2. Content Calendar -> 3. Performance
         const tabs = [
-          { id: 'all', label: 'All Calendar', count: state.posts.length },
-          { id: 'smm', label: 'SMM Workspace', count: smmCount },
-          { id: 'aiko', label: 'Graphics (Aiko)', count: aikoCount },
-          { id: 'video', label: 'Video Editor', count: vidRevs > 0 ? vidRevs + ' Rev' : state.posts.filter((p) => p.Content_Type === 'Video').length, warn: vidRevs > 0 },
-          { id: 'kaleb', label: "Kaleb's Queue", count: kalebCount, warn: kalebCount > 0 },
-          { id: 'performance', label: 'Performance', count: getPostedList().length },
+          workspaceTabMeta,
+          { id: 'all', label: 'Content Calendar', count: state.posts.length, warn: false },
+          { id: 'performance', label: 'Performance', count: getPostedList().length, warn: false },
         ];
 
         document.getElementById('roleTabs').innerHTML = tabs
@@ -1532,19 +1736,19 @@
             const bCls = active ? 'border-[#73B134] text-[#FEFEFE]' : 'border-transparent text-[#8C8F94] hover:text-[#FEFEFE] hover:border-[#8C8F94]';
             const pCls = active ? 'bg-[#478B02] text-[#FEFEFE]' : t.warn ? 'bg-[#D97706] text-[#FEFEFE]' : 'bg-[#4D4C4C] text-[#FEFEFE]';
             return (
-              '<button type="button" data-action="switch-tab" data-tab="' + t.id + '" class="whitespace-nowrap px-3.5 py-2.5 border-b-[3px] amb-caption font-bold uppercase tracking-wider flex items-center gap-2 transition cursor-pointer ' + bCls + '">' +
-              '<span class="pointer-events-none">' + t.label + '</span>' +
+              '<button type="button" data-action="switch-tab" data-tab="' + t.id + '" class="whitespace-nowrap px-4 py-2.5 border-b-[3px] amb-caption font-bold uppercase tracking-wider flex items-center gap-2 transition cursor-pointer ' + bCls + '">' +
+              '<span class="pointer-events-none">' + escapeHtml(t.label) + '</span>' +
               '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold pointer-events-none ' + pCls + '">' + t.count + '</span></button>'
             );
           })
           .join('');
 
         const copyMap = {
-          all: ['AFFORDABLE MODULAR BUILDINGS', 'MASTER CONTENT CALENDAR', 'Unified visibility across Video Walkthroughs (FB • IG • YT) and Photo Carousels (FB • IG).'],
-          smm: ['SOCIAL MEDIA MANAGER WORKSPACE', 'COPY, PHOTO CAROUSELS & PUBLISHING', 'Finalize Video titles, 3-platform captions & thumbnail briefs for Aiko—or build 6–12 Photo Carousels.'],
-          aiko: ['GRAPHICS & THUMBNAIL STUDIO', "AIKO'S THUMBNAIL QUEUE", 'Video submissions waiting for 16:9 Landscape & 9:16 Vertical thumbnails using Kaleb + SMM briefs.'],
-          video: ['VIDEO PRODUCTION PIPELINE', 'VIDEO EDITOR SUBMISSIONS & STATUS', "Submit new cuts with Kaleb's brief to trigger SMM & Graphics handoffs, or resolve video revisions."],
-          kaleb: ['MARKETING MANAGER FOCUS MODE', "KALEB'S RAPID APPROVAL QUEUE", 'Every Video and Photo Carousel below is 100% complete. Approve in one click or route targeted changes.'],
+          all: ['AFFORDABLE MODULAR BUILDINGS', 'CONTENT CALENDAR', 'Signed in as ' + u.name + ' (' + u.roleTitle + '). Inspect schedule, statuses, and campaign assets.'],
+          smm: ['ANDREW • SOCIAL MEDIA MANAGER', 'COPY, PHOTO CAROUSELS & PUBLISHING', 'Finalize Video titles, 3-platform captions & thumbnail briefs for Aiko—or build 6–12 Photo Carousels.'],
+          aiko: ['AIKO • GRAPHICS & WEB DESIGN', "AIKO'S THUMBNAIL WORKSPACE", "Create 16:9 Landscape & 9:16 Vertical thumbnails using Kaleb's brief and Andrew's thumbnail instructions."],
+          video: ['ERICA • VIDEO EDITING', "ERICA'S VIDEO WORKSPACE", "Submit edited videos with Kaleb's brief/instructions for Andrew & Aiko, or update video revisions."],
+          kaleb: ['KALEB • MARKETING MANAGER', "KALEB'S RAPID APPROVAL QUEUE", 'Every Video and Photo Carousel below is 100% complete. Approve in one click or route targeted changes.'],
           performance: ['PUBLISHED CAMPAIGN ANALYTICS', 'SOCIAL MEDIA PERFORMANCE', 'Track Facebook views, Instagram reach, YouTube walkthrough views, and inbound modular home leads.'],
         };
         const hero = copyMap[state.activeTab] || copyMap.all;
@@ -1570,6 +1774,7 @@
       }
 
       function renderApp() {
+        if (!state.currentUser) return;
         renderHeaderAndHero();
         const container = document.getElementById('viewContainer');
         if (state.activeTab === 'smm') container.innerHTML = renderSmmView();
@@ -1581,7 +1786,7 @@
       }
 
       // -----------------------------------------------------------------------
-      // 9. VIEW TEMPLATES (ALL USING data-action ATTRIBUTES)
+      // 9. VIEW TEMPLATES (ROLE-GATED ACTIONS)
       // -----------------------------------------------------------------------
       function renderAllCalendarView() {
         const q = state.searchQuery.toLowerCase();
@@ -1619,6 +1824,7 @@
           ? filtered
               .map(function (p) {
                 const disp = getDisplayStatus(p);
+                const canEdit = userCanEditPost(p);
                 const media =
                   p.Content_Type === 'Photo'
                     ? renderPhotoCarousel(p, true)
@@ -1637,9 +1843,9 @@
                   '<div class="p-5 flex-1 flex flex-col justify-between space-y-4">' +
                   '<div><div class="mb-2">' + renderTypeBadge(p) + '</div>' +
                   '<h3 class="amb-h3 text-[#4D4C4C] group-hover:text-[#478B02] transition">' + escapeHtml(p.Title) + '</h3>' +
-                  '<p class="amb-caption text-[#4D4C4C]/80 line-clamp-2 mt-2">' + escapeHtml(p.Creative_Brief || p.Kaleb_Brief || 'Click to open campaign editor & assets.') + '</p></div>' +
+                  '<p class="amb-caption text-[#4D4C4C]/80 line-clamp-2 mt-2">' + escapeHtml(p.Creative_Brief || p.Kaleb_Brief || 'Click to open campaign details & assets.') + '</p></div>' +
                   '<div class="pt-3 border-t border-[#8C8F94]/25 space-y-2">' +
-                  '<div class="flex items-center justify-between"><span class="text-[11px] font-bold text-[#8C8F94] uppercase tracking-wider">Readiness</span><span class="amb-caption font-bold text-[#478B02]">Edit &rarr;</span></div>' +
+                  '<div class="flex items-center justify-between"><span class="text-[11px] font-bold text-[#8C8F94] uppercase tracking-wider">Readiness</span><span class="amb-caption font-bold text-[#478B02]">' + (canEdit ? 'Edit &rarr;' : 'View &rarr;') + '</span></div>' +
                   renderReadinessPills(p) +
                   '</div></div></article>'
                 );
@@ -2002,18 +2208,33 @@
 
       function renderPerformanceView() {
         const posted = getPostedList();
+        const canEditPerf = Boolean(state.currentUser && state.currentUser.canEditAll);
         const fb = posted.reduce((s, p) => s + (Number(p.Views_FB) || 0), 0);
         const ig = posted.reduce((s, p) => s + (Number(p.Views_IG) || 0), 0);
         const yt = posted.reduce((s, p) => s + (p.Content_Type === 'Video' ? Number(p.Views_YT) || 0 : 0), 0);
         const reach = fb + ig + yt;
         const leads = posted.reduce((s, p) => s + (Number(p.Leads_Count) || 0), 0);
 
+        const colSpan = canEditPerf ? 8 : 7;
         const rows = !posted.length
-          ? '<tr><td colspan="8" class="p-10 text-center amb-body text-[#8C8F94]">No published posts yet. Approve and mark a campaign as Posted to log metrics.</td></tr>'
+          ? '<tr><td colspan="' + colSpan + '" class="p-10 text-center amb-body text-[#8C8F94]">No published posts yet. Approve and mark a campaign as Posted to log metrics.</td></tr>'
           : posted
               .map(function (p) {
                 const isPhoto = p.Content_Type === 'Photo';
                 const r = (Number(p.Views_FB) || 0) + (Number(p.Views_IG) || 0) + (isPhoto ? 0 : Number(p.Views_YT) || 0);
+                if (!canEditPerf) {
+                  // Read-Only Performance Table for Erica & Aiko
+                  return (
+                    '<tr class="border-b border-[#8C8F94]/25 hover:bg-[#F4F5F6]">' +
+                    '<td class="px-4 py-3.5"><span class="amb-caption font-bold text-[#478B02] block">' + escapeHtml(p.Post_ID) + ' &middot; ' + escapeHtml(p.Publish_Date) + '</span><span class="amb-h3 text-[#4D4C4C]">' + escapeHtml(p.Title) + '</span></td>' +
+                    '<td class="px-4 py-3.5 whitespace-nowrap">' + renderTypeBadge(p) + '</td>' +
+                    '<td class="px-4 py-3.5 text-sm font-semibold text-[#4D4C4C]">' + (Number(p.Views_FB) || 0).toLocaleString() + '</td>' +
+                    '<td class="px-4 py-3.5 text-sm font-semibold text-[#4D4C4C]">' + (Number(p.Views_IG) || 0).toLocaleString() + '</td>' +
+                    '<td class="px-4 py-3.5 text-sm font-semibold text-[#4D4C4C]">' + (isPhoto ? '&mdash;' : (Number(p.Views_YT) || 0).toLocaleString()) + '</td>' +
+                    '<td class="px-4 py-3.5 font-display font-bold text-xl text-[#4D4C4C]">' + r.toLocaleString() + '</td>' +
+                    '<td class="px-4 py-3.5 text-sm font-bold text-[#478B02]">' + (Number(p.Leads_Count) || 0).toLocaleString() + '</td></tr>'
+                  );
+                }
                 return (
                   '<tr data-perf-row="' + escapeHtml(p.Post_ID) + '" class="border-b border-[#8C8F94]/25 hover:bg-[#F4F5F6]">' +
                   '<td class="px-4 py-3.5"><span class="amb-caption font-bold text-[#478B02] block">' + escapeHtml(p.Post_ID) + ' &middot; ' + escapeHtml(p.Publish_Date) + '</span><span class="amb-h3 text-[#4D4C4C]">' + escapeHtml(p.Title) + '</span></td>' +
@@ -2038,89 +2259,194 @@
           '<div class="bg-[#FEFEFE] rounded-2xl border-2 border-[#478B02]/50 p-5 col-span-2 lg:col-span-1"><span class="amb-emphasis-sm text-[#478B02] block">INBOUND LEADS</span><div class="amb-h1 text-[#478B02] mt-1">' + leads.toLocaleString() + '</div><p class="amb-caption text-[#4D4C4C] font-semibold mt-1">Quote Enquiries</p></div>' +
           '</div>' +
           '<div class="bg-[#FEFEFE] rounded-2xl border border-[#8C8F94]/40 overflow-hidden"><div class="overflow-x-auto">' +
-          '<table class="w-full text-left border-collapse"><thead><tr class="bg-[#2B2A2A] text-[#FEFEFE] amb-caption font-bold uppercase tracking-wider"><th class="px-4 py-3.5">Campaign</th><th class="px-4 py-3.5">Type</th><th class="px-4 py-3.5">FB Views</th><th class="px-4 py-3.5">IG Views</th><th class="px-4 py-3.5">YT Views</th><th class="px-4 py-3.5">Total Reach</th><th class="px-4 py-3.5">Leads</th><th class="px-4 py-3.5 text-right">Action</th></tr></thead>' +
-          '<tbody>' + rows + '</tbody></table></div></div></div>'
+          '<table class="w-full text-left border-collapse"><thead><tr class="bg-[#2B2A2A] text-[#FEFEFE] amb-caption font-bold uppercase tracking-wider"><th class="px-4 py-3.5">Campaign</th><th class="px-4 py-3.5">Type</th><th class="px-4 py-3.5">FB Views</th><th class="px-4 py-3.5">IG Views</th><th class="px-4 py-3.5">YT Views</th><th class="px-4 py-3.5">Total Reach</th><th class="px-4 py-3.5">Leads</th>' +
+          (canEditPerf ? '<th class="px-4 py-3.5 text-right">Action</th>' : '') +
+          '</tr></thead><tbody>' + rows + '</tbody></table></div></div></div>'
         );
       }
 
       // -----------------------------------------------------------------------
-      // 10. SLIDE-OVER CAMPAIGN EDITOR DRAWER (SMM / FULL ASSET EDITOR)
+      // 10. SLIDE-OVER CAMPAIGN DRAWER (STRICT ROLE-BASED FIELD PERMISSIONS)
       // -----------------------------------------------------------------------
+      function renderReadOnlyField(label, value, mono) {
+        return (
+          '<div class="space-y-1">' +
+          '<div class="flex items-center justify-between"><span class="amb-caption font-bold text-[#8C8F94] uppercase tracking-wider">' + escapeHtml(label) + '</span><span class="text-[11px] font-semibold text-[#8C8F94]">Read-Only</span></div>' +
+          '<div class="px-3.5 py-2.5 rounded-lg bg-[#F4F5F6] border border-[#8C8F94]/35 text-sm text-[#4D4C4C] whitespace-pre-line ' + (mono ? 'font-mono text-xs break-all' : '') + '">' +
+          (value ? escapeHtml(value) : '<span class="italic text-[#8C8F94]">Not filled yet</span>') +
+          '</div></div>'
+        );
+      }
+
       function openPostDrawer(postId) {
         const p = state.posts.find((item) => item.Post_ID === postId);
-        if (!p) return;
+        const u = state.currentUser;
+        if (!p || !u) return;
         state.drawerPostId = postId;
 
         document.getElementById('drawerPostMeta').textContent = p.Post_ID + ' • ' + p.Content_Type.toUpperCase() + ' WORKFLOW • ' + getDisplayStatus(p).toUpperCase();
         document.getElementById('drawerTitle').textContent = p.Title;
 
         const isVideo = p.Content_Type === 'Video';
-        const photosCount = parsePhotoList(p.Photo_URLs).length;
+        const isFullEditor = Boolean(u.canEditAll); // Andrew (SMM) & Kaleb (Marketing Manager)
+        const isEricaVideoEdit = !isFullEditor && u.workspaceTab === 'video' && isVideo && p.Master_Status !== 'Posted';
+        const isAikoThumbEdit = !isFullEditor && u.workspaceTab === 'aiko' && isVideo && p.Master_Status !== 'Posted';
 
-        let bodyHtml =
-          '<form id="drawerEditForm" data-form-type="drawer-save" data-post-id="' + escapeHtml(p.Post_ID) + '" class="space-y-5">' +
-          (p.Kaleb_Approval === 'Changes Requested' && p.Kaleb_Notes
+        const revBanner =
+          p.Kaleb_Approval === 'Changes Requested' && p.Kaleb_Notes
             ? '<div class="p-3.5 rounded-xl bg-[#C83E37]/10 border border-[#C83E37]/40 amb-caption text-[#4D4C4C]"><strong class="text-[#C83E37] uppercase block mb-0.5">Kaleb Revision Note (' + escapeHtml(p.Revision_Target || 'General') + '):</strong>' + escapeHtml(p.Kaleb_Notes) + '</div>'
-            : '') +
-          '<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">' +
-          '<div class="sm:col-span-2"><label class="block amb-caption font-bold text-[#4D4C4C] mb-1">Final Post Title *</label>' +
-          '<input name="Title" type="text" required value="' + escapeHtml(p.Title) + '" class="w-full px-3.5 py-2 rounded-lg border border-[#8C8F94] text-sm text-[#4D4C4C]" /></div>' +
-          '<div><label class="block amb-caption font-bold text-[#4D4C4C] mb-1">Publish Date *</label>' +
-          '<input name="Publish_Date" type="date" required value="' + escapeHtml(p.Publish_Date || todayPlusDays(5)) + '" class="w-full px-3.5 py-2 rounded-lg border border-[#8C8F94] text-sm text-[#4D4C4C]" /></div></div>';
+            : '';
 
-        if (isVideo) {
+        let bodyHtml = '';
+
+        // CASE 1: Andrew (SMM) or Kaleb (Marketing Manager) -> Full Access to Edit All Data
+        if (isFullEditor) {
+          const photosCount = parsePhotoList(p.Photo_URLs).length;
+          bodyHtml =
+            '<form id="drawerEditForm" data-form-type="drawer-save-full" data-post-id="' + escapeHtml(p.Post_ID) + '" class="space-y-5">' +
+            revBanner +
+            '<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">' +
+            '<div class="sm:col-span-2"><label class="block amb-caption font-bold text-[#4D4C4C] mb-1">Post Title *</label>' +
+            '<input name="Title" type="text" required value="' + escapeHtml(p.Title) + '" class="w-full px-3.5 py-2 rounded-lg border border-[#8C8F94] text-sm text-[#4D4C4C]" /></div>' +
+            '<div><label class="block amb-caption font-bold text-[#4D4C4C] mb-1">Publish Date *</label>' +
+            '<input name="Publish_Date" type="date" required value="' + escapeHtml(p.Publish_Date || todayPlusDays(5)) + '" class="w-full px-3.5 py-2 rounded-lg border border-[#8C8F94] text-sm text-[#4D4C4C]" /></div></div>';
+
+          if (isVideo) {
+            bodyHtml +=
+              '<div class="p-3.5 rounded-xl bg-[#F4F5F6] border border-[#8C8F94]/40 space-y-2">' +
+              '<label class="block amb-caption font-bold uppercase text-[#4D4C4C]">Kaleb\'s Original Video Brief</label>' +
+              '<textarea name="Kaleb_Brief" rows="2" class="w-full px-3 py-2 rounded-lg border border-[#8C8F94] bg-[#FEFEFE] text-sm text-[#4D4C4C]">' + escapeHtml(p.Kaleb_Brief) + '</textarea></div>' +
+              '<div><label class="block amb-caption font-bold text-[#478B02] uppercase mb-1">Thumbnail Instructions for Aiko (Creative_Brief) *</label>' +
+              '<textarea name="Creative_Brief" rows="2" placeholder="Write headline hook & visual instructions so Aiko can create the 16:9 & 9:16 thumbnails..." class="w-full px-3.5 py-2 rounded-lg border-2 border-[#478B02]/50 text-sm text-[#4D4C4C]">' + escapeHtml(p.Creative_Brief) + '</textarea></div>' +
+              '<div><label class="block amb-caption font-bold text-[#4D4C4C] mb-1">Facebook Caption *</label>' +
+              '<textarea name="FB_Caption" rows="3" class="w-full px-3.5 py-2 rounded-lg border border-[#8C8F94] text-sm text-[#4D4C4C]">' + escapeHtml(p.FB_Caption) + '</textarea></div>' +
+              '<div><label class="block amb-caption font-bold text-[#4D4C4C] mb-1">Instagram Caption *</label>' +
+              '<textarea name="IG_Caption" rows="3" class="w-full px-3.5 py-2 rounded-lg border border-[#8C8F94] text-sm text-[#4D4C4C]">' + escapeHtml(p.IG_Caption) + '</textarea></div>' +
+              '<div><label class="block amb-caption font-bold text-[#4D4C4C] mb-1">YouTube Title &amp; Description *</label>' +
+              '<textarea name="YT_Caption" rows="2" class="w-full px-3.5 py-2 rounded-lg border border-[#8C8F94] text-sm text-[#4D4C4C]">' + escapeHtml(p.YT_Caption) + '</textarea></div>' +
+              '<div class="p-4 rounded-xl bg-[#F4F5F6] border border-[#8C8F94]/40 space-y-3">' +
+              '<div class="amb-caption font-bold uppercase text-[#4D4C4C]">Video &amp; Thumbnail Drive Links + Previews</div>' +
+              '<div><label class="block amb-caption text-[#4D4C4C] mb-1">Video Drive URL (' + escapeHtml(p.Video_Status) + ')</label>' +
+              '<input name="Video_URL" type="text" value="' + escapeHtml(p.Video_URL) + '" class="w-full px-3 py-1.5 rounded border border-[#8C8F94] bg-[#FEFEFE] text-xs" /></div>' +
+              '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+              '<div class="space-y-2">' +
+              '<div class="flex items-center justify-between"><label class="amb-caption font-semibold text-[#4D4C4C]">16:9 Landscape Thumbnail</label>' +
+              '<button type="button" data-action="preview-drawer-thumb" data-post-id="' + escapeHtml(p.Post_ID) + '" data-aspect="16:9" class="text-[11px] font-bold text-[#478B02] hover:underline cursor-pointer">&#x26F6; View Fullscreen</button></div>' +
+              '<input name="Thumb_Landscape_URL" type="text" value="' + escapeHtml(p.Thumb_Landscape_URL) + '" class="w-full px-3 py-1.5 rounded border border-[#8C8F94] bg-[#FEFEFE] text-xs" />' +
+              renderThumbnailBox(p, p.Thumb_Landscape_URL, '16:9') +
+              '</div>' +
+              '<div class="space-y-2">' +
+              '<div class="flex items-center justify-between"><label class="amb-caption font-semibold text-[#4D4C4C]">9:16 Vertical Thumbnail</label>' +
+              '<button type="button" data-action="preview-drawer-thumb" data-post-id="' + escapeHtml(p.Post_ID) + '" data-aspect="9:16" class="text-[11px] font-bold text-[#478B02] hover:underline cursor-pointer">&#x26F6; View Fullscreen</button></div>' +
+              '<input name="Thumb_Vertical_URL" type="text" value="' + escapeHtml(p.Thumb_Vertical_URL) + '" class="w-full px-3 py-1.5 rounded border border-[#8C8F94] bg-[#FEFEFE] text-xs" />' +
+              renderThumbnailBox(p, p.Thumb_Vertical_URL, '9:16') +
+              '</div></div></div>';
+          } else {
+            bodyHtml +=
+              '<div class="p-4 rounded-xl bg-[#F4F5F6] border border-[#8C8F94]/50 space-y-2.5">' +
+              '<div class="flex items-center justify-between">' +
+              '<label class="amb-caption font-bold text-[#4D4C4C]">Edited Photo URLs (6–12 Photos, one per line)</label>' +
+              '<div class="flex items-center gap-2">' +
+              (photosCount > 0 ? '<button type="button" data-action="open-lightbox" data-post-id="' + escapeHtml(p.Post_ID) + '" data-idx="0" class="amb-caption font-bold text-[#478B02] hover:underline cursor-pointer">&#x26F6; View Fullscreen</button>' : '') +
+              '<span id="drawerPhotoCountBadge" class="px-2.5 py-0.5 rounded-full amb-caption font-bold bg-[#478B02]/15 text-[#478B02]">' + photosCount + ' / 6–12 Photos</span></div></div>' +
+              '<textarea id="drawerPhotoUrls" name="Photo_URLs" rows="4" class="w-full px-3 py-2 rounded-lg border border-[#8C8F94] bg-[#FEFEFE] text-xs font-mono text-[#4D4C4C]">' + escapeHtml(parsePhotoList(p.Photo_URLs).join('\n')) + '</textarea></div>' +
+              '<div><label class="block amb-caption font-bold text-[#4D4C4C] mb-1">Facebook Caption * (Photo Post — FB &amp; IG Only)</label>' +
+              '<textarea name="FB_Caption" rows="3" class="w-full px-3.5 py-2 rounded-lg border border-[#8C8F94] text-sm text-[#4D4C4C]">' + escapeHtml(p.FB_Caption) + '</textarea></div>' +
+              '<div><label class="block amb-caption font-bold text-[#4D4C4C] mb-1">Instagram Carousel Caption *</label>' +
+              '<textarea name="IG_Caption" rows="3" class="w-full px-3.5 py-2 rounded-lg border border-[#8C8F94] text-sm text-[#4D4C4C]">' + escapeHtml(p.IG_Caption) + '</textarea></div>' +
+              '<div><label class="block amb-caption font-bold text-[#4D4C4C] mb-1">Context / Notes for Kaleb</label>' +
+              '<input name="Creative_Brief" type="text" value="' + escapeHtml(p.Creative_Brief) + '" class="w-full px-3.5 py-2 rounded-lg border border-[#8C8F94] text-sm text-[#4D4C4C]" /></div>';
+          }
+
           bodyHtml +=
-            '<div class="p-3.5 rounded-xl bg-[#F4F5F6] border border-[#8C8F94]/40 space-y-2">' +
-            '<label class="block amb-caption font-bold uppercase text-[#4D4C4C]">Kaleb\'s Original Video Brief</label>' +
-            '<textarea name="Kaleb_Brief" rows="2" class="w-full px-3 py-2 rounded-lg border border-[#8C8F94] bg-[#FEFEFE] text-sm text-[#4D4C4C]">' + escapeHtml(p.Kaleb_Brief) + '</textarea></div>' +
-            '<div><label class="block amb-caption font-bold text-[#478B02] uppercase mb-1">Thumbnail Instructions for Graphics / Aiko (Creative_Brief) *</label>' +
-            '<textarea name="Creative_Brief" rows="2" placeholder="Write headline hook & visual instructions so Aiko can create the 16:9 & 9:16 thumbnails..." class="w-full px-3.5 py-2 rounded-lg border-2 border-[#478B02]/50 text-sm text-[#4D4C4C]">' + escapeHtml(p.Creative_Brief) + '</textarea></div>' +
-            '<div><label class="block amb-caption font-bold text-[#4D4C4C] mb-1">Facebook Caption *</label>' +
-            '<textarea name="FB_Caption" rows="3" class="w-full px-3.5 py-2 rounded-lg border border-[#8C8F94] text-sm text-[#4D4C4C]">' + escapeHtml(p.FB_Caption) + '</textarea></div>' +
-            '<div><label class="block amb-caption font-bold text-[#4D4C4C] mb-1">Instagram Caption *</label>' +
-            '<textarea name="IG_Caption" rows="3" class="w-full px-3.5 py-2 rounded-lg border border-[#8C8F94] text-sm text-[#4D4C4C]">' + escapeHtml(p.IG_Caption) + '</textarea></div>' +
-            '<div><label class="block amb-caption font-bold text-[#4D4C4C] mb-1">YouTube Title &amp; Description *</label>' +
-            '<textarea name="YT_Caption" rows="2" class="w-full px-3.5 py-2 rounded-lg border border-[#8C8F94] text-sm text-[#4D4C4C]">' + escapeHtml(p.YT_Caption) + '</textarea></div>' +
-            '<div class="p-4 rounded-xl bg-[#F4F5F6] border border-[#8C8F94]/40 space-y-3">' +
-            '<div class="amb-caption font-bold uppercase text-[#4D4C4C]">Video &amp; Thumbnail Drive Links + Previews</div>' +
-            '<div><label class="block amb-caption text-[#4D4C4C] mb-1">Video Drive URL (' + escapeHtml(p.Video_Status) + ')</label>' +
-            '<input name="Video_URL" type="text" value="' + escapeHtml(p.Video_URL) + '" class="w-full px-3 py-1.5 rounded border border-[#8C8F94] bg-[#FEFEFE] text-xs" /></div>' +
-            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+            '<div class="pt-4 border-t border-[#8C8F94]/30 flex flex-wrap items-center justify-between gap-2">' +
+            '<button type="button" data-action="drawer-save-draft" data-post-id="' + escapeHtml(p.Post_ID) + '" class="px-4 py-2.5 rounded-xl amb-caption font-bold border border-[#8C8F94] text-[#4D4C4C] hover:bg-[#F4F5F6] cursor-pointer">Save Changes</button>' +
+            '<button type="submit" class="px-5 py-2.5 rounded-xl amb-caption font-bold uppercase tracking-wider bg-[#478B02] text-[#FEFEFE] hover:bg-[#73B134] shadow-sm cursor-pointer">' +
+            (isVideo ? 'Save &amp; Mark Copy Ready &rarr;' : "Save &amp; Send to Kaleb's Queue &rarr;") +
+            '</button></div></form>';
+        }
+        // CASE 2: Erica (Video Editor) on a Video Post -> Can ONLY edit Working Title, Publish Date, Video URL, Kaleb's Brief
+        else if (isEricaVideoEdit) {
+          bodyHtml =
+            '<form id="drawerEditForm" data-form-type="drawer-save-video-role" data-post-id="' + escapeHtml(p.Post_ID) + '" class="space-y-5">' +
+            '<div class="p-3 rounded-xl bg-[#478B02]/10 border border-[#478B02]/30 amb-caption text-[#4D4C4C]">' +
+            '<strong class="text-[#478B02]">Video Editor Permissions:</strong> You can update the Working Title, Publish Date, Video Google Drive link, and Kaleb\'s Brief. Captions and Thumbnails are managed by Andrew and Aiko.</div>' +
+            revBanner +
+            '<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">' +
+            '<div class="sm:col-span-2"><label class="block amb-caption font-bold text-[#4D4C4C] mb-1">Working Title *</label>' +
+            '<input name="Title" type="text" required value="' + escapeHtml(p.Title) + '" class="w-full px-3.5 py-2 rounded-lg border border-[#8C8F94] text-sm text-[#4D4C4C]" /></div>' +
+            '<div><label class="block amb-caption font-bold text-[#4D4C4C] mb-1">Publish Date *</label>' +
+            '<input name="Publish_Date" type="date" required value="' + escapeHtml(p.Publish_Date || todayPlusDays(5)) + '" class="w-full px-3.5 py-2 rounded-lg border border-[#8C8F94] text-sm text-[#4D4C4C]" /></div></div>' +
+            '<div><label class="block amb-caption font-bold text-[#478B02] mb-1">Video Google Drive URL *</label>' +
+            '<input name="Video_URL" type="text" required value="' + escapeHtml(p.Video_URL) + '" class="w-full px-3.5 py-2 rounded-lg border-2 border-[#478B02]/50 text-sm text-[#4D4C4C]" /></div>' +
+            renderVideoBox(p) +
+            '<div><label class="block amb-caption font-bold text-[#4D4C4C] mb-1">Kaleb\'s Brief / Instructions *</label>' +
+            '<textarea name="Kaleb_Brief" rows="3" required class="w-full px-3.5 py-2 rounded-lg border border-[#8C8F94] text-sm text-[#4D4C4C]">' + escapeHtml(p.Kaleb_Brief) + '</textarea></div>' +
+            '<div class="pt-2 border-t border-[#8C8F94]/25 space-y-3">' +
+            renderReadOnlyField('SMM Thumbnail Brief (Andrew)', p.Creative_Brief, false) +
+            '<div class="grid grid-cols-2 gap-3">' +
+            renderThumbnailBox(p, p.Thumb_Landscape_URL, '16:9') +
+            renderThumbnailBox(p, p.Thumb_Vertical_URL, '9:16') +
+            '</div></div>' +
+            '<div class="pt-4 border-t border-[#8C8F94]/30 flex justify-end">' +
+            '<button type="submit" class="px-5 py-2.5 rounded-xl amb-caption font-bold uppercase tracking-wider bg-[#478B02] text-[#FEFEFE] hover:bg-[#73B134] shadow-sm cursor-pointer">Save Video Details &amp; Mark Ready &rarr;</button>' +
+            '</div></form>';
+        }
+        // CASE 3: Aiko (Graphics) on a Video Post -> Can ONLY edit 16:9 & 9:16 Thumbnail URLs
+        else if (isAikoThumbEdit) {
+          bodyHtml =
+            '<form id="drawerEditForm" data-form-type="drawer-save-aiko-role" data-post-id="' + escapeHtml(p.Post_ID) + '" class="space-y-5">' +
+            '<div class="p-3 rounded-xl bg-[#478B02]/10 border border-[#478B02]/30 amb-caption text-[#4D4C4C]">' +
+            '<strong class="text-[#478B02]">Graphics Studio Permissions:</strong> Upload and link the 16:9 Landscape &amp; 9:16 Vertical Google Drive thumbnails below.</div>' +
+            revBanner +
+            renderReadOnlyField('Post Title & Target Publish Date', p.Title + '  •  ' + (p.Publish_Date || 'TBD'), false) +
+            renderReadOnlyField("1. Kaleb's Video Brief", p.Kaleb_Brief, false) +
+            renderReadOnlyField("2. Andrew's Thumbnail Instructions", p.Creative_Brief, false) +
+            renderVideoBox(p) +
+            '<div class="p-4 rounded-xl bg-[#F4F5F6] border-2 border-[#478B02]/40 space-y-4">' +
+            '<div class="amb-caption font-bold uppercase text-[#478B02]">Editable Thumbnail Google Drive Links</div>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">' +
             '<div class="space-y-2">' +
-            '<div class="flex items-center justify-between"><label class="amb-caption font-semibold text-[#4D4C4C]">16:9 Landscape Thumbnail</label>' +
-            '<button type="button" data-action="preview-drawer-thumb" data-post-id="' + escapeHtml(p.Post_ID) + '" data-aspect="16:9" class="text-[11px] font-bold text-[#478B02] hover:underline cursor-pointer">&#x26F6; View Fullscreen</button></div>' +
-            '<input name="Thumb_Landscape_URL" type="text" value="' + escapeHtml(p.Thumb_Landscape_URL) + '" class="w-full px-3 py-1.5 rounded border border-[#8C8F94] bg-[#FEFEFE] text-xs" />' +
+            '<div class="flex items-center justify-between"><label class="amb-caption font-bold text-[#4D4C4C]">16:9 Landscape URL *</label>' +
+            '<button type="button" data-action="preview-drawer-thumb" data-post-id="' + escapeHtml(p.Post_ID) + '" data-aspect="16:9" class="text-[11px] font-bold text-[#478B02] hover:underline cursor-pointer">&#x26F6; Fullscreen</button></div>' +
+            '<input name="Thumb_Landscape_URL" type="text" required value="' + escapeHtml(p.Thumb_Landscape_URL) + '" placeholder="https://drive.google.com/file/d/.../view" class="w-full px-3 py-2 rounded-lg border border-[#8C8F94] bg-[#FEFEFE] text-xs" />' +
             renderThumbnailBox(p, p.Thumb_Landscape_URL, '16:9') +
             '</div>' +
             '<div class="space-y-2">' +
-            '<div class="flex items-center justify-between"><label class="amb-caption font-semibold text-[#4D4C4C]">9:16 Vertical Thumbnail</label>' +
-            '<button type="button" data-action="preview-drawer-thumb" data-post-id="' + escapeHtml(p.Post_ID) + '" data-aspect="9:16" class="text-[11px] font-bold text-[#478B02] hover:underline cursor-pointer">&#x26F6; View Fullscreen</button></div>' +
-            '<input name="Thumb_Vertical_URL" type="text" value="' + escapeHtml(p.Thumb_Vertical_URL) + '" class="w-full px-3 py-1.5 rounded border border-[#8C8F94] bg-[#FEFEFE] text-xs" />' +
+            '<div class="flex items-center justify-between"><label class="amb-caption font-bold text-[#4D4C4C]">9:16 Vertical URL *</label>' +
+            '<button type="button" data-action="preview-drawer-thumb" data-post-id="' + escapeHtml(p.Post_ID) + '" data-aspect="9:16" class="text-[11px] font-bold text-[#478B02] hover:underline cursor-pointer">&#x26F6; Fullscreen</button></div>' +
+            '<input name="Thumb_Vertical_URL" type="text" required value="' + escapeHtml(p.Thumb_Vertical_URL) + '" placeholder="https://drive.google.com/file/d/.../view" class="w-full px-3 py-2 rounded-lg border border-[#8C8F94] bg-[#FEFEFE] text-xs" />' +
             renderThumbnailBox(p, p.Thumb_Vertical_URL, '9:16') +
-            '</div></div></div>';
-        } else {
-          bodyHtml +=
-            '<div class="p-4 rounded-xl bg-[#F4F5F6] border border-[#8C8F94]/50 space-y-2.5">' +
-            '<div class="flex items-center justify-between">' +
-            '<label class="amb-caption font-bold text-[#4D4C4C]">Edited Photo URLs (6–12 Photos, one per line)</label>' +
-            '<div class="flex items-center gap-2">' +
-            (photosCount > 0 ? '<button type="button" data-action="open-lightbox" data-post-id="' + escapeHtml(p.Post_ID) + '" data-idx="0" class="amb-caption font-bold text-[#478B02] hover:underline cursor-pointer">&#x26F6; View Fullscreen</button>' : '') +
-            '<span id="drawerPhotoCountBadge" class="px-2.5 py-0.5 rounded-full amb-caption font-bold bg-[#478B02]/15 text-[#478B02]">' + photosCount + ' / 6–12 Photos</span></div></div>' +
-            '<textarea id="drawerPhotoUrls" name="Photo_URLs" rows="4" class="w-full px-3 py-2 rounded-lg border border-[#8C8F94] bg-[#FEFEFE] text-xs font-mono text-[#4D4C4C]">' + escapeHtml(parsePhotoList(p.Photo_URLs).join('\n')) + '</textarea></div>' +
-            '<div><label class="block amb-caption font-bold text-[#4D4C4C] mb-1">Facebook Caption * (Photo Post — FB &amp; IG Only)</label>' +
-            '<textarea name="FB_Caption" rows="3" class="w-full px-3.5 py-2 rounded-lg border border-[#8C8F94] text-sm text-[#4D4C4C]">' + escapeHtml(p.FB_Caption) + '</textarea></div>' +
-            '<div><label class="block amb-caption font-bold text-[#4D4C4C] mb-1">Instagram Carousel Caption *</label>' +
-            '<textarea name="IG_Caption" rows="3" class="w-full px-3.5 py-2 rounded-lg border border-[#8C8F94] text-sm text-[#4D4C4C]">' + escapeHtml(p.IG_Caption) + '</textarea></div>' +
-            '<div><label class="block amb-caption font-bold text-[#4D4C4C] mb-1">Context / Notes for Kaleb</label>' +
-            '<input name="Creative_Brief" type="text" value="' + escapeHtml(p.Creative_Brief) + '" class="w-full px-3.5 py-2 rounded-lg border border-[#8C8F94] text-sm text-[#4D4C4C]" /></div>';
+            '</div></div></div>' +
+            '<div class="pt-4 border-t border-[#8C8F94]/30 flex justify-end">' +
+            '<button type="submit" class="px-5 py-2.5 rounded-xl amb-caption font-bold uppercase tracking-wider bg-[#478B02] text-[#FEFEFE] hover:bg-[#73B134] shadow-sm cursor-pointer">Save &amp; Mark Thumbnails Ready &rarr;</button>' +
+            '</div></form>';
         }
-
-        bodyHtml +=
-          '<div class="pt-4 border-t border-[#8C8F94]/30 flex flex-wrap items-center justify-between gap-2">' +
-          '<button type="button" data-action="drawer-save-draft" data-post-id="' + escapeHtml(p.Post_ID) + '" class="px-4 py-2.5 rounded-xl amb-caption font-bold border border-[#8C8F94] text-[#4D4C4C] hover:bg-[#F4F5F6] cursor-pointer">Save Progress</button>' +
-          '<button type="submit" class="px-5 py-2.5 rounded-xl amb-caption font-bold uppercase tracking-wider bg-[#478B02] text-[#FEFEFE] hover:bg-[#73B134] shadow-sm cursor-pointer">' +
-          (isVideo ? 'Save &amp; Mark Copy Ready &rarr;' : 'Save &amp; Send to Kaleb\'s Queue &rarr;') +
-          '</button></div></form>';
+        // CASE 4: Strictly Read-Only Inspector (e.g. Photo Post viewed by Erica/Aiko, or Posted Video viewed by Erica/Aiko)
+        else {
+          bodyHtml =
+            '<div class="space-y-4">' +
+            '<div class="p-3 rounded-xl bg-[#F4F5F6] border border-[#8C8F94]/40 amb-caption text-[#4D4C4C]">' +
+            '<strong>Read-Only View:</strong> Signed in as <strong>' + escapeHtml(u.name) + ' (' + escapeHtml(u.roleTitle) + ')</strong>. Only Andrew and Kaleb can edit this campaign.' +
+            '</div>' +
+            renderReadOnlyField('Target Publish Date', p.Publish_Date || 'TBD', false) +
+            (isVideo
+              ? renderVideoBox(p) +
+                '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+                renderThumbnailBox(p, p.Thumb_Landscape_URL, '16:9') +
+                renderThumbnailBox(p, p.Thumb_Vertical_URL, '9:16') +
+                '</div>' +
+                renderReadOnlyField("Kaleb's Video Brief", p.Kaleb_Brief, false) +
+                renderReadOnlyField('Thumbnail Brief', p.Creative_Brief, false) +
+                renderReadOnlyField('Facebook Caption', p.FB_Caption, false) +
+                renderReadOnlyField('Instagram Caption', p.IG_Caption, false) +
+                renderReadOnlyField('YouTube Caption', p.YT_Caption, false)
+              : renderPhotoCarousel(p, false) +
+                renderReadOnlyField('Facebook Caption', p.FB_Caption, false) +
+                renderReadOnlyField('Instagram Caption', p.IG_Caption, false) +
+                renderReadOnlyField('Campaign Notes', p.Creative_Brief, false)) +
+            '</div>';
+        }
 
         document.getElementById('drawerBody').innerHTML = bodyHtml;
 
@@ -2415,12 +2741,14 @@
           return;
         }
 
-        // Brand Logo Home Click
+        // Brand Logo Click -> Return to Signed-In Member's Primary Workspace Tab
         const logo = e.target.closest('#brandLogoLink');
         if (logo) {
           e.preventDefault();
-          state.activeTab = 'all';
-          renderApp();
+          if (state.currentUser) {
+            state.activeTab = state.currentUser.workspaceTab;
+            renderApp();
+          }
           return;
         }
 
@@ -2431,8 +2759,26 @@
         const postId = trigger.getAttribute('data-post-id');
 
         switch (action) {
+          case 'enter-offline-preview': {
+            const email = trigger.getAttribute('data-email') || '';
+            const member = TEAM_ROSTER[email];
+            if (member) {
+              let saved = null;
+              try { saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.DEMO_POSTS) || 'null'); } catch (_) { saved = null; }
+              const demoRows = Array.isArray(saved) && saved.length ? saved : getInitialDemoPosts();
+              enterAuthenticatedShell(member, 'preview-mode', demoRows, true, false);
+              showToast('Opened Offline Preview as ' + member.name + '.', 'info');
+            }
+            break;
+          }
+
+          case 'sign-out': {
+            signOutUser();
+            break;
+          }
+
           case 'switch-tab': {
-            state.activeTab = trigger.getAttribute('data-tab') || 'all';
+            state.activeTab = enforceAllowedTab(trigger.getAttribute('data-tab') || '');
             try {
               const url = new URL(window.location.href);
               url.searchParams.set('role', state.activeTab);
@@ -2455,6 +2801,10 @@
           }
 
           case 'open-video-modal': {
+            if (!state.currentUser || !state.currentUser.canSubmitVideo) {
+              showToast('Only Erica, Andrew, and Kaleb can submit new video cuts.', 'error');
+              break;
+            }
             document.getElementById('submitVideoForm').reset();
             document.getElementById('vidPublishDate').value = todayPlusDays(7);
             showOverlayModal('submitVideoModal', true);
@@ -2478,6 +2828,10 @@
           }
 
           case 'open-photo-modal': {
+            if (!state.currentUser || !state.currentUser.canCreatePhoto) {
+              showToast('Only Andrew and Kaleb can create Photo Carousel posts.', 'error');
+              break;
+            }
             document.getElementById('newPhotoForm').reset();
             document.getElementById('photoDate').value = todayPlusDays(5);
             updatePhotoModalCounter();
@@ -2498,6 +2852,7 @@
           }
 
           case 'save-photo-draft': {
+            if (!state.currentUser || !state.currentUser.canCreatePhoto) break;
             const title = document.getElementById('photoTitle').value.trim() || 'UNTITLED PHOTO CAROUSEL';
             const pubDate = document.getElementById('photoDate').value || todayPlusDays(5);
             const photos = parsePhotoList(document.getElementById('photoUrlsInput').value).join('\n');
@@ -2527,54 +2882,9 @@
               true
             );
             showOverlayModal('newPhotoModal', false);
-            state.activeTab = 'smm';
+            state.activeTab = enforceAllowedTab('smm');
             renderApp();
-            showToast(newId + ' saved as Draft in SMM Workspace.', 'info');
-            break;
-          }
-
-          case 'open-api-modal': {
-            document.getElementById('inputApiUrl').value = state.apiUrl;
-            document.getElementById('inputApiToken').value = state.token;
-            showOverlayModal('apiModal', true);
-            break;
-          }
-
-          case 'close-api-modal': {
-            showOverlayModal('apiModal', false);
-            break;
-          }
-
-          case 'switch-api-subtab': {
-            const sub = trigger.getAttribute('data-subtab');
-            const isConn = sub === 'connect';
-            document.getElementById('apiSettingsForm').classList.toggle('hidden', !isConn);
-            document.getElementById('sheetGuidePanel').classList.toggle('hidden', isConn);
-            document.getElementById('tabBtnApiConnect').className =
-              'px-4 py-2 amb-caption font-bold uppercase tracking-wider border-b-2 rounded-t-lg cursor-pointer ' +
-              (isConn ? 'border-[#478B02] text-[#478B02] bg-[#FEFEFE]' : 'border-transparent text-[#8C8F94]');
-            document.getElementById('tabBtnSheetGuide').className =
-              'px-4 py-2 amb-caption font-bold uppercase tracking-wider border-b-2 rounded-t-lg cursor-pointer ' +
-              (!isConn ? 'border-[#478B02] text-[#478B02] bg-[#FEFEFE]' : 'border-transparent text-[#8C8F94]');
-            break;
-          }
-
-          case 'copy-sheet-headers': {
-            copyTextSafe(SHEET_HEADERS_ROW, 'Row 1 Google Sheets Headers');
-            break;
-          }
-
-          case 'reset-demo-data': {
-            localStorage.removeItem(STORAGE_KEYS.DEMO_POSTS);
-            localStorage.removeItem(STORAGE_KEYS.API_URL);
-            state.apiUrl = '';
-            state.isDemoMode = true;
-            state.posts = getInitialDemoPosts().map(normalizePost);
-            persistDemo();
-            updateConnectionPill();
-            showOverlayModal('apiModal', false);
-            renderApp();
-            showToast('Reset portal to 6 fresh AMB Demo Posts!', 'success');
+            showToast(newId + ' saved as Draft.', 'info');
             break;
           }
 
@@ -2594,12 +2904,13 @@
           }
 
           case 'drawer-save-draft': {
+            if (!state.currentUser || !state.currentUser.canEditAll) break;
             const form = document.getElementById('drawerEditForm');
             if (!form) break;
             const fields = collectDrawerFields(form);
             await savePostRecord(postId, fields, false);
             closePostDrawer();
-            showToast('Saved progress on ' + postId + '.', 'info');
+            showToast('Saved changes on ' + postId + '.', 'info');
             break;
           }
 
@@ -2761,28 +3072,32 @@
           }
 
           case 'approve-post': {
+            if (!state.currentUser || !state.currentUser.canEditAll) break;
             await savePostRecord(postId, {
               Kaleb_Approval: 'Approved',
               Master_Status: 'Approved',
               Revision_Target: '',
             });
-            showToast(postId + ' Approved! Moved to SMM Ready to Publish.', 'success');
+            showToast(postId + ' Approved! Moved to Andrew\'s Ready to Publish queue.', 'success');
             break;
           }
 
           case 'toggle-revision': {
+            if (!state.currentUser || !state.currentUser.canEditAll) break;
             state.openRevisionForm[postId] = !state.openRevisionForm[postId];
             renderApp();
             break;
           }
 
           case 'mark-posted': {
+            if (!state.currentUser || !state.currentUser.canEditAll) break;
             await savePostRecord(postId, { Master_Status: 'Posted' });
             showToast(postId + ' marked as Posted! Log views & leads in Performance.', 'success');
             break;
           }
 
           case 'save-perf': {
+            if (!state.currentUser || !state.currentUser.canEditAll) break;
             const row = document.querySelector('tr[data-perf-row="' + postId + '"]');
             const post = state.posts.find((p) => p.Post_ID === postId);
             if (row && post) {
@@ -2804,9 +3119,22 @@
       document.addEventListener('submit', async function (e) {
         const form = e.target;
 
-        // 1. Track A: Video Editor Submits New Video
+        // 0. Team Login Form
+        if (form.id === 'loginForm') {
+          e.preventDefault();
+          const email = document.getElementById('loginEmail').value;
+          const pass = document.getElementById('loginPassword').value;
+          const remember = document.getElementById('loginRemember').checked;
+          await authenticateTeamMember(email, pass, remember);
+          return;
+        }
+
+        if (!state.currentUser) return;
+
+        // 1. Track A: Erica / Andrew / Kaleb Submits New Video
         if (form.id === 'submitVideoForm') {
           e.preventDefault();
+          if (!state.currentUser.canSubmitVideo) return;
           const newId = generateNextPostId();
           await savePostRecord(
             newId,
@@ -2835,13 +3163,14 @@
             true
           );
           showOverlayModal('submitVideoModal', false);
-          showToast(newId + ' submitted! Now live in SMM Workspace & Graphics (Aiko).', 'success');
+          showToast(newId + ' submitted! Now visible to Andrew (SMM) & Aiko (Graphics).', 'success');
           return;
         }
 
-        // 2. Track B: SMM Creates New Photo Post -> Send to Kaleb's Queue
+        // 2. Track B: Andrew / Kaleb Creates New Photo Post -> Send to Kaleb's Queue
         if (form.id === 'newPhotoForm') {
           e.preventDefault();
+          if (!state.currentUser.canCreatePhoto) return;
           const photos = parsePhotoList(document.getElementById('photoUrlsInput').value);
           if (photos.length < 6 || photos.length > 12) {
             showToast('Please include 6 to 12 photo URLs (or click "Load 8 Sample Photos"). Currently: ' + photos.length, 'error');
@@ -2881,21 +3210,8 @@
             true
           );
           showOverlayModal('newPhotoModal', false);
-          state.activeTab = 'kaleb';
           renderApp();
-          showToast(newId + ' Photo Carousel sent directly to Kaleb\'s Queue!', 'success');
-          return;
-        }
-
-        // 3. API Settings Save & Sync
-        if (form.id === 'apiSettingsForm') {
-          e.preventDefault();
-          state.apiUrl = document.getElementById('inputApiUrl').value.trim();
-          state.token = document.getElementById('inputApiToken').value.trim();
-          localStorage.setItem(STORAGE_KEYS.API_URL, state.apiUrl);
-          localStorage.setItem(STORAGE_KEYS.TOKEN, state.token);
-          showOverlayModal('apiModal', false);
-          await fetchPostsFromBackend();
+          showToast(newId + " Photo Carousel sent directly to Kaleb's Queue!", 'success');
           return;
         }
 
@@ -2907,8 +3223,9 @@
         const post = state.posts.find((p) => p.Post_ID === postId);
         if (!post) return;
 
-        // 4. Slide-Over Drawer Save & Mark Copy Ready
-        if (formType === 'drawer-save') {
+        // 3A. Slide-Over Drawer Save — Full Access (Andrew & Kaleb)
+        if (formType === 'drawer-save-full') {
+          if (!state.currentUser.canEditAll) return;
           const fields = collectDrawerFields(form);
           if (post.Content_Type === 'Video') {
             if (!fields.FB_Caption || !fields.IG_Caption || !fields.YT_Caption) {
@@ -2916,7 +3233,7 @@
               return;
             }
             if (!fields.Creative_Brief) {
-              showToast('Please add Thumbnail Instructions so Graphics (Aiko) can create the thumbnails.', 'error');
+              showToast('Please add Thumbnail Instructions so Aiko can create the thumbnails.', 'error');
               return;
             }
             fields.Copy_Status = 'Ready';
@@ -2941,15 +3258,57 @@
           closePostDrawer();
           showToast(
             res.promoted
-              ? postId + ' is 100% Ready — automatically moved to Kaleb\'s Queue!'
-              : postId + ' Copy & Thumbnail Brief marked Ready! Waiting on Graphics thumbnails.',
+              ? postId + " is 100% Ready — automatically moved to Kaleb's Queue!"
+              : postId + ' Copy & Thumbnail Brief marked Ready!',
             'success'
           );
           return;
         }
 
-        // 5. Graphics (Aiko) Marks 16:9 & 9:16 Thumbnails Ready
+        // 3B. Slide-Over Drawer Save — Erica (Video Editor Only Fields)
+        if (formType === 'drawer-save-video-role') {
+          if (state.currentUser.workspaceTab !== 'video' && !state.currentUser.canEditAll) return;
+          const vidUrl = form.querySelector('input[name="Video_URL"]').value.trim();
+          const proposed = {
+            Title: form.querySelector('input[name="Title"]').value.trim(),
+            Publish_Date: form.querySelector('input[name="Publish_Date"]').value,
+            Video_URL: vidUrl,
+            Kaleb_Brief: form.querySelector('textarea[name="Kaleb_Brief"]').value.trim(),
+            Video_Status: vidUrl ? 'Ready' : 'Pending',
+          };
+          const res = applyReadinessGate(post, proposed);
+          await savePostRecord(postId, res.updates, false);
+          closePostDrawer();
+          showToast(
+            res.promoted ? postId + " all assets Ready — moved to Kaleb's Queue!" : postId + ' video details updated!',
+            'success'
+          );
+          return;
+        }
+
+        // 3C. Slide-Over Drawer Save — Aiko (Graphics Thumbnail Fields Only)
+        if (formType === 'drawer-save-aiko-role') {
+          if (state.currentUser.workspaceTab !== 'aiko' && !state.currentUser.canEditAll) return;
+          const proposed = {
+            Thumb_Landscape_URL: form.querySelector('input[name="Thumb_Landscape_URL"]').value.trim(),
+            Thumb_Vertical_URL: form.querySelector('input[name="Thumb_Vertical_URL"]').value.trim(),
+            Thumb_Status: 'Ready',
+          };
+          const res = applyReadinessGate(post, proposed);
+          await savePostRecord(postId, res.updates, false);
+          closePostDrawer();
+          showToast(
+            res.promoted
+              ? 'Thumbnails & Copy Ready — ' + postId + " moved to Kaleb's Queue!"
+              : postId + ' Thumbnails marked Ready! Waiting on Andrew\'s captions.',
+            'success'
+          );
+          return;
+        }
+
+        // 4. Graphics (Aiko) Workspace Card Form
         if (formType === 'aiko-thumbs') {
+          if (state.currentUser.workspaceTab !== 'aiko' && !state.currentUser.canEditAll) return;
           const proposed = {
             Thumb_Landscape_URL: form.querySelector('input[name="landscapeUrl"]').value.trim(),
             Thumb_Vertical_URL: form.querySelector('input[name="verticalUrl"]').value.trim(),
@@ -2959,15 +3318,16 @@
           await savePostRecord(postId, res.updates, false);
           showToast(
             res.promoted
-              ? 'Thumbnails & Copy Ready — ' + postId + ' moved to Kaleb\'s Queue!'
-              : postId + ' Thumbnails marked Ready! Waiting on SMM captions.',
+              ? 'Thumbnails & Copy Ready — ' + postId + " moved to Kaleb's Queue!"
+              : postId + ' Thumbnails marked Ready! Waiting on Andrew\'s captions.',
             'success'
           );
           return;
         }
 
-        // 6. Video Editor Resolves Revision
+        // 5. Video Editor (Erica) Revision Card Form
         if (formType === 'video-revision') {
+          if (state.currentUser.workspaceTab !== 'video' && !state.currentUser.canEditAll) return;
           const proposed = {
             Video_URL: form.querySelector('input[name="videoUrl"]').value.trim(),
             Video_Status: 'Ready',
@@ -2981,8 +3341,9 @@
           return;
         }
 
-        // 7. Kaleb Requests Changes on Photo Post (Routes to SMM)
+        // 6. Kaleb Requests Changes on Photo Post (Routes to Andrew)
         if (formType === 'kaleb-photo-rev') {
+          if (!state.currentUser.canEditAll) return;
           const notes = form.querySelector('textarea[name="revNotes"]').value.trim();
           state.openRevisionForm[postId] = false;
           await savePostRecord(postId, {
@@ -2992,12 +3353,13 @@
             Copy_Status: 'Revision',
             Kaleb_Notes: notes,
           });
-          showToast(postId + ' routed back to SMM Workspace.', 'info');
+          showToast(postId + " routed back to Andrew's Workspace.", 'info');
           return;
         }
 
-        // 8. Kaleb Requests Changes on Video Post (Routes to SMM, Aiko, and/or Video Editor)
+        // 7. Kaleb Requests Changes on Video Post (Routes to Andrew, Aiko, and/or Erica)
         if (formType === 'kaleb-video-rev') {
+          if (!state.currentUser.canEditAll) return;
           const cCopy = form.querySelector('input[name="revCopy"]').checked;
           const cThumb = form.querySelector('input[name="revThumb"]').checked;
           const cVid = form.querySelector('input[name="revVideo"]').checked;
@@ -3063,11 +3425,9 @@
           closePostDrawer();
           showOverlayModal('submitVideoModal', false);
           showOverlayModal('newPhotoModal', false);
-          showOverlayModal('apiModal', false);
           return;
         }
 
-        // Left / Right keyboard navigation inside Fullscreen Lightbox
         if (lbOpen && state.lightbox.postId) {
           if (e.key === 'ArrowLeft') {
             e.preventDefault();
@@ -3092,17 +3452,32 @@
       });
 
       // -----------------------------------------------------------------------
-      // 13. INITIALIZE ON LOAD
+      // 13. INITIALIZE SESSION RESTORE OR SHOW LOGIN GATE
       // -----------------------------------------------------------------------
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const roleParam = params.get('role');
-        if (['all', 'smm', 'aiko', 'video', 'kaleb', 'performance'].indexOf(roleParam) !== -1) {
-          state.activeTab = roleParam;
-        }
-      } catch (_) { /* ignore */ }
+      (async function initPortalSession() {
+        let savedRaw = null;
+        try {
+          savedRaw = sessionStorage.getItem(STORAGE_KEYS.AUTH_SESSION) || localStorage.getItem(STORAGE_KEYS.AUTH_SESSION);
+        } catch (_) { savedRaw = null; }
 
-      fetchPostsFromBackend();
+        if (!savedRaw) return; // Keep Login Gate visible
+
+        try {
+          const parsed = JSON.parse(savedRaw);
+          const member = TEAM_ROSTER[String(parsed.email || '').toLowerCase()];
+          if (!member || !parsed.token) return;
+
+          if (parsed.isDemo) {
+            let demoSaved = null;
+            try { demoSaved = JSON.parse(localStorage.getItem(STORAGE_KEYS.DEMO_POSTS) || 'null'); } catch (_) { demoSaved = null; }
+            enterAuthenticatedShell(member, parsed.token, Array.isArray(demoSaved) && demoSaved.length ? demoSaved : getInitialDemoPosts(), true, false);
+            return;
+          }
+
+          document.getElementById('loginEmail').value = member.email;
+          await authenticateTeamMember(member.email, parsed.token, Boolean(localStorage.getItem(STORAGE_KEYS.AUTH_SESSION)));
+        } catch (_) { /* stay on login gate */ }
+      })();
     })();
   </script>
 </body>
