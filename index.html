@@ -1006,32 +1006,35 @@
 
       function parsePhotoList(raw) {
         if (!raw) return [];
-        if (Array.isArray(raw)) return raw.map((s) => String(s).trim()).filter(Boolean);
-        return String(raw)
-          .split(/[\n|,]+/)
-          .map((s) => s.trim())
-          .filter(Boolean);
+        const list = Array.isArray(raw) ? raw : String(raw).split(/[\r\n|,]+/);
+        return list
+          .map((s) => String(s).trim())
+          .filter((s) => s && !/^(n\/a|na|none)$/i.test(s));
       }
 
       function parseDriveId(url) {
         if (!url || typeof url !== 'string') return null;
-        const m = url.match(/(?:\/d\/|[?&]id=)([a-zA-Z0-9_-]{18,})/);
-        return m ? m[1] : null;
+        const byPath = url.match(/\/(?:file\/)?d\/([a-zA-Z0-9_-]{15,})/);
+        if (byPath) return byPath[1];
+        const byQuery = url.match(/[?&]id=([a-zA-Z0-9_-]{15,})/);
+        return byQuery ? byQuery[1] : null;
       }
 
-      // Upgrades Google Drive share links to full uncompressed original resolution (=s0)
+      // Uses Google Drive's embed-safe thumbnail stream first + lh3 full-res fallback
       function getHighResMediaUrls(url) {
         const clean = String(url || '').trim();
         const driveId = parseDriveId(clean);
         if (driveId) {
           return {
-            hiResSrc: 'https://lh3.googleusercontent.com/d/' + driveId + '=s0',
-            fallbackSrc: 'https://drive.google.com/thumbnail?id=' + driveId + '&sz=w2000',
+            cardSrc: 'https://drive.google.com/thumbnail?id=' + driveId + '&sz=w1200',
+            hiResSrc: 'https://drive.google.com/thumbnail?id=' + driveId + '&sz=w2500',
+            fallbackSrc: 'https://lh3.googleusercontent.com/d/' + driveId + '=w2000',
             originalUrl: 'https://drive.google.com/file/d/' + driveId + '/view',
             isDrive: true,
           };
         }
         return {
+          cardSrc: clean,
           hiResSrc: clean,
           fallbackSrc: clean,
           originalUrl: clean.indexOf('demo://') === 0 ? '' : clean,
@@ -1050,10 +1053,18 @@
 
       function normalizePost(raw) {
         const p = Object.assign({}, raw);
-        if (!p.Content_Type) {
+        if (!p.Photo_URLs && p.Photo_URL) {
+          p.Photo_URLs = p.Photo_URL;
+        }
+        const rawType = String(p.Content_Type || p.Post_Type || '').trim();
+        if (/^photo$/i.test(rawType)) {
+          p.Content_Type = 'Photo';
+        } else if (/^video$/i.test(rawType)) {
+          p.Content_Type = 'Video';
+        } else {
           p.Content_Type = parsePhotoList(p.Photo_URLs).length > 0 ? 'Photo' : 'Video';
         }
-        p.Content_Type = String(p.Content_Type).trim() === 'Photo' ? 'Photo' : 'Video';
+        p.Post_Type = p.Content_Type;
 
         if (p.Content_Type === 'Photo') {
           p.Video_Status = 'N/A';
@@ -1357,12 +1368,11 @@
           return '<div class="overflow-hidden ' + className + '">' + renderDemoPhotoSvg(url, 'w-full h-full') + '</div>';
         }
         const media = getHighResMediaUrls(url);
-        const driveId = parseDriveId(url);
-        const src = highRes ? media.hiResSrc : (driveId ? 'https://lh3.googleusercontent.com/d/' + driveId : url);
-        const fallback = highRes ? media.fallbackSrc : 'https://placehold.co/600x400/4D4C4C/FEFEFE?text=AMB+Drive+Photo';
+        const src = highRes ? media.hiResSrc : media.cardSrc;
+        const fallback = media.fallbackSrc;
         return (
-          '<img src="' + escapeHtml(src) + '" alt="Edited Modular Photo" class="' + className + ' bg-[#2B2A2A]" ' +
-          'onerror="if(!this.dataset.fbk){this.dataset.fbk=1;this.src=\'' + escapeHtml(fallback) + '\';}else{this.src=\'https://placehold.co/1200x800/4D4C4C/FEFEFE?text=AMB+Drive+Photo\';}" />'
+          '<img src="' + escapeHtml(src) + '" referrerpolicy="no-referrer" alt="Edited Modular Photo" class="' + className + ' bg-[#2B2A2A]" ' +
+          'onerror="if(!this.dataset.fbk){this.dataset.fbk=1;this.src=\'' + escapeHtml(fallback) + '\';}else{this.src=\'https://placehold.co/1200x800/4D4C4C/FEFEFE?text=Share+Drive+File+(Anyone+With+Link)\';}" />'
         );
       }
 
@@ -1488,11 +1498,10 @@
         if (String(url).indexOf('demo://') === 0) {
           visualHtml = renderAmbThumbSvg(post, aspect);
         } else {
-          const driveId = parseDriveId(url);
-          const src = driveId ? 'https://lh3.googleusercontent.com/d/' + driveId + '=w1000' : url;
+          const media = getHighResMediaUrls(url);
           visualHtml =
-            '<img src="' + escapeHtml(src) + '" alt="' + label + '" class="w-full h-44 object-cover rounded-xl border border-[#8C8F94]/50 bg-[#2B2A2A] pointer-events-none" ' +
-            'onerror="this.src=\'https://placehold.co/640x360/4D4C4C/FEFEFE?text=AMB+Thumbnail\'" />';
+            '<img src="' + escapeHtml(media.cardSrc) + '" referrerpolicy="no-referrer" alt="' + label + '" class="w-full h-44 object-cover rounded-xl border border-[#8C8F94]/50 bg-[#2B2A2A] pointer-events-none" ' +
+            'onerror="if(!this.dataset.fbk){this.dataset.fbk=1;this.src=\'' + escapeHtml(media.fallbackSrc) + '\';}else{this.src=\'https://placehold.co/640x360/4D4C4C/FEFEFE?text=Share+Drive+Thumbnail\';}" />';
         }
 
         if (!interactive) {
@@ -1805,6 +1814,9 @@
           Post_ID: postId,
           Last_Updated: new Date().toISOString(),
         });
+        if (stamped.Content_Type && !stamped.Post_Type) {
+          stamped.Post_Type = stamped.Content_Type;
+        }
 
         if (isNew) {
           state.posts.unshift(normalizePost(stamped));
@@ -3144,7 +3156,7 @@
               : 'max-w-[92vw] max-h-[76vh] w-auto h-auto object-contain rounded-xl shadow-2xl border border-[#4D4C4C] bg-[#2B2A2A]';
             stage.innerHTML =
               '<div class="relative inline-block">' +
-              '<img src="' + escapeHtml(mediaInfo.hiResSrc) + '" alt="Full Resolution Thumbnail" class="' + imgCls + '" ' +
+              '<img src="' + escapeHtml(mediaInfo.hiResSrc) + '" referrerpolicy="no-referrer" alt="Full Resolution Thumbnail" class="' + imgCls + '" ' +
               'onerror="if(!this.dataset.fbk){this.dataset.fbk=1;this.src=\'' + escapeHtml(mediaInfo.fallbackSrc) + '\';}else{this.src=\'https://placehold.co/1920x1080/2B2A2A/FEFEFE?text=Unable+to+Load+Drive+Thumbnail\';}" />' +
               (lb.showSafeZone ? renderSafeZoneOverlay(lb.aspect) : '') +
               '</div>';
