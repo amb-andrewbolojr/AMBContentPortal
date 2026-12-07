@@ -1552,15 +1552,6 @@
             photos.length + (photos.length === 1 ? ' Photo' : ' Photos') + ' &bull; FB &amp; IG</span></div>'
           );
         }
-        const activeIdx = Math.min(photos.length - 1, Math.max(0, state.carouselIndex[post.Post_ID] || 0));
-        if (compact) {
-          return (
-            '<div class="relative overflow-hidden h-44 bg-[#2B2A2A]">' +
-            renderPhotoVisual(photos[0], 'w-full h-44 object-cover border-0 rounded-none') +
-            '<span class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-md bg-[#2B2A2A]/90 text-[#FEFEFE] amb-caption font-bold border border-[#73B134]/60">' +
-            photos.length + ' Photos &bull; FB &amp; IG</span></div>'
-          );
-        }
         const thumbsHtml = photos
           .map(function (u, idx) {
             const activeCls = idx === activeIdx ? 'border-[#478B02] ring-2 ring-[#73B134]/50' : 'border-[#8C8F94]/40 opacity-80 hover:opacity-100';
@@ -1937,28 +1928,12 @@
           const r = checkPhotoReadiness(p);
           const pSt = r.photosInRange ? 'Ready' : p.Copy_Status === 'Revision' ? 'Revision' : 'Pending';
           const cSt = p.Copy_Status === 'Ready' && r.fbIgOk ? 'Ready' : p.Copy_Status === 'Revision' ? 'Revision' : 'Pending';
-          return '<div class="flex flex-wrap items-center gap-1.5">' + pill(r.photoCount + (r.photoCount === 1 ? ' Photo' : ' Photos'), pSt) + pill('FB & IG Copy', cSt) + '</div>';
-        }
-        return '<span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-[#2B2A2A] text-[#FEFEFE] border border-[#4D4C4C]">VIDEO POST (FB &bull; IG &bull; YT)</span>';
-      }
-
-      function renderReadinessPills(p) {
-        function pill(label, st) {
-          const cls =
-            st === 'Ready'
-              ? 'bg-[#478B02]/12 text-[#478B02] border-[#478B02]/35'
-              : st === 'Revision'
-              ? 'bg-[#C83E37]/12 text-[#C83E37] border-[#C83E37]/40'
-              : 'bg-[#F4F5F6] text-[#8C8F94] border-[#8C8F94]/40';
-          const sym = st === 'Ready' ? '&#10003;' : st === 'Revision' ? '!' : '&bull;';
-          return '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[12px] font-bold border ' + cls + '">' + sym + ' ' + label + '</span>';
-        }
-
-        if (p.Content_Type === 'Photo') {
-          const r = checkPhotoReadiness(p);
-          const pSt = r.photosInRange ? 'Ready' : p.Copy_Status === 'Revision' ? 'Revision' : 'Pending';
-          const cSt = p.Copy_Status === 'Ready' && r.fbIgOk ? 'Ready' : p.Copy_Status === 'Revision' ? 'Revision' : 'Pending';
-          return '<div class="flex flex-wrap items-center gap-1.5">' + pill(r.photoCount + '/6–12 Photos', pSt) + pill('FB & IG Copy', cSt) + '</div>';
+          return (
+            '<div class="flex flex-wrap items-center gap-1.5">' +
+            pill(r.photoCount + (r.photoCount === 1 ? ' Photo' : ' Photos'), pSt) +
+            pill('FB & IG Copy', cSt) +
+            '</div>'
+          );
         }
         const vr = checkVideoReadiness(p);
         const cSt = vr.copyOk ? 'Ready' : p.Copy_Status === 'Revision' ? 'Revision' : 'Pending';
@@ -4065,4 +4040,127 @@
           const badge = document.getElementById('drawerPhotoCountBadge');
           if (badge) badge.textContent = c + ' / 12 Photos';
         } else if (e.target.id === 'calendarSearchInput') {
-// ... existing code ... -->
+          const pos = e.target.selectionStart || 0;
+          state.searchQuery = e.target.value;
+          renderApp();
+          const restoredInput = document.getElementById('calendarSearchInput');
+          if (restoredInput) {
+            restoredInput.focus();
+            try {
+              restoredInput.setSelectionRange(pos, pos);
+            } catch (_) { /* ignore */ }
+          }
+        }
+      });
+
+      document.addEventListener('change', function (e) {
+        if (e.target && e.target.id === 'calendarStatusSelect') {
+          state.statusFilter = e.target.value || 'All';
+          renderApp();
+        } else if (e.target && e.target.name === 'unapproveDestination') {
+          syncUnapproveTargetsVisibility();
+        }
+      });
+
+      // Keyboard Shortcuts (Esc to close modals/drawers, Left/Right arrows in Lightbox)
+      document.addEventListener('keydown', function (e) {
+        const lightboxEl = document.getElementById('lightboxModal');
+        const lightboxOpen = lightboxEl && !lightboxEl.classList.contains('hidden');
+
+        if (e.key === 'Escape') {
+          if (lightboxOpen) {
+            closeLightboxInspector();
+            return;
+          }
+          const delModal = document.getElementById('deleteConfirmModal');
+          if (delModal && !delModal.classList.contains('hidden')) {
+            closeDeleteConfirmModal();
+            return;
+          }
+          const unappModal = document.getElementById('unapproveModal');
+          if (unappModal && !unappModal.classList.contains('hidden')) {
+            closeUnapproveModal();
+            return;
+          }
+          const vidModal = document.getElementById('submitVideoModal');
+          if (vidModal && !vidModal.classList.contains('hidden')) {
+            showOverlayModal('submitVideoModal', false);
+            return;
+          }
+          const photoModal = document.getElementById('newPhotoModal');
+          if (photoModal && !photoModal.classList.contains('hidden')) {
+            showOverlayModal('newPhotoModal', false);
+            return;
+          }
+          if (state.drawerPostId) {
+            closePostDrawer();
+          }
+          return;
+        }
+
+        if (lightboxOpen && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+          e.preventDefault();
+          if (!state.lightbox.postId) return;
+          if (state.lightbox.mode === 'thumb') {
+            state.lightbox.aspect = state.lightbox.aspect === '16:9' ? '9:16' : '16:9';
+            state.lightbox.zoom100 = false;
+            renderLightboxView();
+          } else {
+            const delta = e.key === 'ArrowLeft' ? -1 : 1;
+            openLightbox(state.lightbox.postId, state.lightbox.index + delta);
+          }
+        }
+      });
+
+      // -----------------------------------------------------------------------
+      // 13. INITIALIZATION & SAVED SESSION AUTO-RESTORE
+      // -----------------------------------------------------------------------
+      async function restoreSavedSession() {
+        let rawSession = null;
+        let fromLocal = false;
+        try {
+          rawSession = sessionStorage.getItem(STORAGE_KEYS.AUTH_SESSION);
+          if (!rawSession) {
+            rawSession = localStorage.getItem(STORAGE_KEYS.AUTH_SESSION);
+            fromLocal = Boolean(rawSession);
+          }
+        } catch (_) {
+          rawSession = null;
+        }
+
+        if (!rawSession) return;
+
+        let parsed = null;
+        try {
+          parsed = JSON.parse(rawSession);
+        } catch (_) {
+          parsed = null;
+        }
+        if (!parsed || !parsed.email || !parsed.token) return;
+
+        const member = TEAM_ROSTER[String(parsed.email).trim().toLowerCase()];
+        if (!member) return;
+
+        if (parsed.isDemo) {
+          let savedPosts = null;
+          try {
+            savedPosts = JSON.parse(localStorage.getItem(STORAGE_KEYS.DEMO_POSTS) || 'null');
+          } catch (_) {
+            savedPosts = null;
+          }
+          const demoRows = Array.isArray(savedPosts) && savedPosts.length ? savedPosts : getInitialDemoPosts();
+          enterAuthenticatedShell(member, parsed.token, demoRows, true, fromLocal);
+          return;
+        }
+
+        // Restore live Google Sheets session
+        const emailInput = document.getElementById('loginEmail');
+        if (emailInput) emailInput.value = member.email;
+        await authenticateTeamMember(member.email, parsed.token, fromLocal);
+      }
+
+      restoreSavedSession();
+    })();
+  </script>
+</body>
+</html>
