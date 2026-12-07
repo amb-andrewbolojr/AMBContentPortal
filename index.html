@@ -285,7 +285,7 @@
         <p id="heroEmphasis" class="amb-emphasis text-[#478B02]">AFFORDABLE MODULAR BUILDINGS</p>
         <h1 id="heroHeadline" class="amb-h1 text-[#4D4C4C] mt-1">DUAL-TRACK CONTENT OPERATIONS</h1>
         <p id="heroLead" class="amb-body-lg text-[#4D4C4C]/85 mt-2 max-w-2xl">
-          Streamlined handoffs for Video Walkthroughs (FB &bull; IG &bull; YT) and 6–12 Photo Carousels (FB &bull; IG).
+          Streamlined handoffs for Video Walkthroughs (FB &bull; IG &bull; YT) and Photo Posts (FB &bull; IG).
         </p>
       </div>
       <!-- Quick Pipeline KPI Strip -->
@@ -394,7 +394,7 @@
       <form id="newPhotoForm" class="p-6 space-y-4 overflow-y-auto">
         <div class="p-3.5 rounded-xl bg-[#F4F5F6] border border-[#8C8F94]/40 amb-caption text-[#4D4C4C] flex flex-wrap items-center justify-between gap-2">
           <span>Photo posts publish to <strong>Facebook &amp; Instagram only</strong> (YouTube &amp; Thumbnails bypassed automatically).</span>
-          <span class="px-2 py-0.5 rounded bg-[#478B02]/15 text-[#478B02] font-bold">6–12 Edited Photos</span>
+          <span class="px-2 py-0.5 rounded bg-[#478B02]/15 text-[#478B02] font-bold">Up to 12 Edited Photos</span>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -408,23 +408,23 @@
           </div>
         </div>
 
-        <!-- 6–12 Multi-Photo URL Manager -->
+        <!-- Multi-Photo URL Manager -->
         <div class="p-4 rounded-xl bg-[#F4F5F6] border border-[#8C8F94]/50 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <label for="photoUrlsInput" class="amb-caption font-bold text-[#4D4C4C] block">Edited Photo URLs (One URL per line — target 6 to 12 photos)</label>
-              <span class="text-[12px] text-[#8C8F94]">Supports Google Drive image share links or direct URLs.</span>
+              <label for="photoUrlsInput" class="amb-caption font-bold text-[#4D4C4C] block">Edited Photo URLs (One URL per line — up to 12 photos)</label>
+              <span class="text-[12px] text-[#8C8F94]">Supports Google Drive image share links or direct URLs (1 or more photos).</span>
             </div>
             <div class="flex items-center gap-2">
               <button type="button" data-action="load-sample-photos" class="px-2.5 py-1 rounded-md amb-caption font-bold bg-[#FEFEFE] border border-[#478B02] text-[#478B02] hover:bg-[#478B02] hover:text-[#FEFEFE] transition cursor-pointer">
                 Load 8 Sample Photos
               </button>
               <span id="photoModalCountBadge" class="px-2.5 py-1 rounded-full amb-caption font-bold bg-[#D97706]/15 text-[#D97706] border border-[#D97706]/40">
-                0 / 6–12 Photos
+                0 / 12 Photos
               </span>
             </div>
           </div>
-          <textarea id="photoUrlsInput" rows="4" placeholder="https://drive.google.com/file/d/1abc.../view&#10;https://drive.google.com/file/d/2def.../view&#10;(Paste 6 to 12 photo links)" class="w-full px-3 py-2 rounded-lg border border-[#8C8F94] bg-[#FEFEFE] text-xs font-mono text-[#4D4C4C] focus:outline-none focus:ring-2 focus:ring-[#478B02]"></textarea>
+          <textarea id="photoUrlsInput" rows="4" placeholder="https://drive.google.com/file/d/1abc.../view&#10;https://drive.google.com/file/d/2def.../view&#10;(Paste 1 to 12 photo links)" class="w-full px-3 py-2 rounded-lg border border-[#8C8F94] bg-[#FEFEFE] text-xs font-mono text-[#4D4C4C] focus:outline-none focus:ring-2 focus:ring-[#478B02]"></textarea>
           <div id="photoModalPreviewGrid" class="grid grid-cols-4 sm:grid-cols-8 gap-2"></div>
         </div>
 
@@ -1097,7 +1097,7 @@
 
       function checkPhotoReadiness(post) {
         const count = parsePhotoList(post.Photo_URLs).length;
-        const photosInRange = count >= 6 && count <= 12;
+        const photosInRange = count >= 1 && count <= 12;
         const fbIgOk = Boolean(String(post.FB_Caption || '').trim()) && Boolean(String(post.IG_Caption || '').trim());
         const copyOk = post.Copy_Status === 'Ready' && Boolean(String(post.Title || '').trim()) && fbIgOk && photosInRange;
         return { photoCount: count, photosInRange, fbIgOk, copyOk, allReady: copyOk };
@@ -1540,7 +1540,16 @@
         if (photos.length === 0) {
           return (
             '<div class="h-44 rounded-xl border-2 border-dashed border-[#8C8F94]/60 bg-[#F4F5F6] flex flex-col items-center justify-center text-[#8C8F94] amb-caption">' +
-            '<strong class="text-[#4D4C4C]">0 Edited Photos Attached</strong><span>Add 6–12 photo URLs in editor</span></div>'
+            '<strong class="text-[#4D4C4C]">0 Edited Photos Attached</strong><span>Add photo URLs (up to 12) in editor</span></div>'
+          );
+        }
+        const activeIdx = Math.min(photos.length - 1, Math.max(0, state.carouselIndex[post.Post_ID] || 0));
+        if (compact) {
+          return (
+            '<div class="relative overflow-hidden h-44 bg-[#2B2A2A]">' +
+            renderPhotoVisual(photos[0], 'w-full h-44 object-cover border-0 rounded-none') +
+            '<span class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-md bg-[#2B2A2A]/90 text-[#FEFEFE] amb-caption font-bold border border-[#73B134]/60">' +
+            photos.length + (photos.length === 1 ? ' Photo' : ' Photos') + ' &bull; FB &amp; IG</span></div>'
           );
         }
         const activeIdx = Math.min(photos.length - 1, Math.max(0, state.carouselIndex[post.Post_ID] || 0));
@@ -1907,7 +1916,28 @@
       function renderTypeBadge(p) {
         if (p.Content_Type === 'Photo') {
           const c = parsePhotoList(p.Photo_URLs).length;
-          return '<span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-[#73B134]/15 text-[#478B02] border border-[#73B134]/50">PHOTO POST &bull; ' + c + ' PHOTOS (FB &bull; IG)</span>';
+          return '<span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-[#73B134]/15 text-[#478B02] border border-[#73B134]/50">PHOTO POST &bull; ' + c + (c === 1 ? ' PHOTO' : ' PHOTOS') + ' (FB &bull; IG)</span>';
+        }
+        return '<span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-[#2B2A2A] text-[#FEFEFE] border border-[#4D4C4C]">VIDEO POST (FB &bull; IG &bull; YT)</span>';
+      }
+
+      function renderReadinessPills(p) {
+        function pill(label, st) {
+          const cls =
+            st === 'Ready'
+              ? 'bg-[#478B02]/12 text-[#478B02] border-[#478B02]/35'
+              : st === 'Revision'
+              ? 'bg-[#C83E37]/12 text-[#C83E37] border-[#C83E37]/40'
+              : 'bg-[#F4F5F6] text-[#8C8F94] border-[#8C8F94]/40';
+          const sym = st === 'Ready' ? '&#10003;' : st === 'Revision' ? '!' : '&bull;';
+          return '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[12px] font-bold border ' + cls + '">' + sym + ' ' + label + '</span>';
+        }
+
+        if (p.Content_Type === 'Photo') {
+          const r = checkPhotoReadiness(p);
+          const pSt = r.photosInRange ? 'Ready' : p.Copy_Status === 'Revision' ? 'Revision' : 'Pending';
+          const cSt = p.Copy_Status === 'Ready' && r.fbIgOk ? 'Ready' : p.Copy_Status === 'Revision' ? 'Revision' : 'Pending';
+          return '<div class="flex flex-wrap items-center gap-1.5">' + pill(r.photoCount + (r.photoCount === 1 ? ' Photo' : ' Photos'), pSt) + pill('FB & IG Copy', cSt) + '</div>';
         }
         return '<span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-[#2B2A2A] text-[#FEFEFE] border border-[#4D4C4C]">VIDEO POST (FB &bull; IG &bull; YT)</span>';
       }
@@ -1991,7 +2021,7 @@
 
         const copyMap = {
           all: ['AFFORDABLE MODULAR BUILDINGS', 'CONTENT CALENDAR', 'Signed in as ' + u.name + ' (' + u.roleTitle + '). Inspect schedule, statuses, and campaign assets.'],
-          smm: ['ANDREW • SOCIAL MEDIA MANAGER', 'COPY, PHOTO CAROUSELS & PUBLISHING', 'Finalize Video titles, 3-platform captions & thumbnail briefs for Aiko—or build 6–12 Photo Carousels.'],
+          smm: ['ANDREW • SOCIAL MEDIA MANAGER', 'COPY, PHOTO CAROUSELS & PUBLISHING', 'Finalize Video titles, 3-platform captions & thumbnail briefs for Aiko—or build Photo Posts (up to 12 photos).'],
           aiko: ['AIKO • GRAPHICS & WEB DESIGN', "AIKO'S THUMBNAIL WORKSPACE", "Create 16:9 Landscape & 9:16 Vertical thumbnails using Kaleb's brief and Andrew's thumbnail instructions."],
           video: ['ERICA • VIDEO EDITING', "ERICA'S VIDEO WORKSPACE", "Submit edited videos with Kaleb's brief/instructions for Andrew & Aiko, or update video revisions."],
           kaleb: ['KALEB • MARKETING MANAGER', "KALEB'S RAPID APPROVAL QUEUE", 'Every Video and Photo Carousel below is 100% complete. Approve in one click or route targeted changes.'],
@@ -2331,7 +2361,7 @@
           '<div class="space-y-7">' +
           '<div class="bg-[#FEFEFE] p-4 rounded-2xl border border-[#8C8F94]/40 flex flex-wrap items-center justify-between gap-3">' +
           '<div class="flex flex-wrap items-center gap-2">' + subBtns + '</div>' +
-          '<button type="button" data-action="open-photo-modal" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg amb-caption font-bold uppercase tracking-wider bg-[#478B02] text-[#FEFEFE] hover:bg-[#73B134] cursor-pointer">+ New Photo Post (6–12 Photos)</button>' +
+          '<button type="button" data-action="open-photo-modal" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg amb-caption font-bold uppercase tracking-wider bg-[#478B02] text-[#FEFEFE] hover:bg-[#73B134] cursor-pointer">+ New Photo Post</button>' +
           '</div>';
 
         if (showAct) {
@@ -2832,10 +2862,10 @@
             bodyHtml +=
               '<div class="p-4 rounded-xl bg-[#F4F5F6] border border-[#8C8F94]/50 space-y-2.5">' +
               '<div class="flex items-center justify-between">' +
-              '<label class="amb-caption font-bold text-[#4D4C4C]">Edited Photo URLs (6–12 Photos, one per line)</label>' +
+              '<label class="amb-caption font-bold text-[#4D4C4C]">Edited Photo URLs (Up to 12 Photos, one per line)</label>' +
               '<div class="flex items-center gap-2">' +
               (photosCount > 0 ? '<button type="button" data-action="open-lightbox" data-post-id="' + escapeHtml(p.Post_ID) + '" data-idx="0" class="amb-caption font-bold text-[#478B02] hover:underline cursor-pointer">&#x26F6; View Fullscreen</button>' : '') +
-              '<span id="drawerPhotoCountBadge" class="px-2.5 py-0.5 rounded-full amb-caption font-bold bg-[#478B02]/15 text-[#478B02]">' + photosCount + ' / 6–12 Photos</span></div></div>' +
+              '<span id="drawerPhotoCountBadge" class="px-2.5 py-0.5 rounded-full amb-caption font-bold bg-[#478B02]/15 text-[#478B02]">' + photosCount + ' / 12 Photos</span></div></div>' +
               '<textarea id="drawerPhotoUrls" name="Photo_URLs" rows="4" class="w-full px-3 py-2 rounded-lg border border-[#8C8F94] bg-[#FEFEFE] text-xs font-mono text-[#4D4C4C]">' + escapeHtml(parsePhotoList(p.Photo_URLs).join('\n')) + '</textarea></div>' +
               '<div><label class="block amb-caption font-bold text-[#4D4C4C] mb-1">Facebook Caption * (Photo Post — FB &amp; IG Only)</label>' +
               '<textarea name="FB_Caption" rows="3" class="w-full px-3.5 py-2 rounded-lg border border-[#8C8F94] text-sm text-[#4D4C4C]">' + escapeHtml(p.FB_Caption) + '</textarea></div>' +
@@ -2987,8 +3017,8 @@
         if (!input || !badge || !grid) return;
 
         const list = parsePhotoList(input.value);
-        const valid = list.length >= 6 && list.length <= 12;
-        badge.textContent = list.length + ' / 6–12 Photos';
+        const valid = list.length >= 1 && list.length <= 12;
+        badge.textContent = list.length + ' / 12 Photos';
         badge.className =
           'px-2.5 py-1 rounded-full amb-caption font-bold border ' +
           (valid ? 'bg-[#478B02]/15 text-[#478B02] border-[#478B02]/40' : 'bg-[#D97706]/15 text-[#D97706] border-[#D97706]/40');
@@ -3744,8 +3774,8 @@
           e.preventDefault();
           if (!state.currentUser.canCreatePhoto) return;
           const photos = parsePhotoList(document.getElementById('photoUrlsInput').value);
-          if (photos.length < 6 || photos.length > 12) {
-            showToast('Please include 6 to 12 photo URLs (or click "Load 8 Sample Photos"). Currently: ' + photos.length, 'error');
+          if (photos.length < 1 || photos.length > 12) {
+            showToast('Please include at least 1 photo URL (up to 12 max). Currently: ' + photos.length, 'error');
             return;
           }
           const fb = document.getElementById('photoFbCaption').value.trim();
@@ -3879,8 +3909,8 @@
             }
           } else {
             const pList = parsePhotoList(fields.Photo_URLs);
-            if (pList.length < 6 || pList.length > 12) {
-              showToast('Photo posts require 6 to 12 photo URLs (currently ' + pList.length + ').', 'error');
+            if (pList.length < 1 || pList.length > 12) {
+              showToast('Photo posts require at least 1 photo URL (up to 12 max, currently ' + pList.length + ').', 'error');
               return;
             }
             if (!fields.FB_Caption || !fields.IG_Caption) {
@@ -4033,109 +4063,6 @@
         } else if (e.target.id === 'drawerPhotoUrls') {
           const c = parsePhotoList(e.target.value).length;
           const badge = document.getElementById('drawerPhotoCountBadge');
-          if (badge) badge.textContent = c + ' / 6–12 Photos';
+          if (badge) badge.textContent = c + ' / 12 Photos';
         } else if (e.target.id === 'calendarSearchInput') {
-          state.searchQuery = e.target.value;
-          const pos = e.target.selectionStart || state.searchQuery.length;
-          renderApp();
-          const next = document.getElementById('calendarSearchInput');
-          if (next) {
-            next.focus();
-            next.setSelectionRange(pos, pos);
-          }
-        }
-      });
-
-      document.addEventListener('paste', function (e) {
-        if (e.target && e.target.tagName === 'TEXTAREA') {
-          const ta = e.target;
-          setTimeout(function () {
-            autoResizeTextarea(ta);
-          }, 0);
-        }
-      });
-
-      window.addEventListener('resize', function () {
-        refreshAllTextareas(document);
-      });
-
-      document.addEventListener('change', function (e) {
-        if (e.target.id === 'calendarStatusSelect') {
-          state.statusFilter = e.target.value;
-          renderApp();
-        } else if (e.target.name === 'unapproveDestination') {
-          syncUnapproveTargetsVisibility();
-        }
-      });
-
-      document.addEventListener('keydown', function (e) {
-        const lbModal = document.getElementById('lightboxModal');
-        const lbOpen = lbModal && !lbModal.classList.contains('hidden');
-
-        if (e.key === 'Escape') {
-          if (lbOpen) {
-            closeLightboxInspector();
-            return;
-          }
-          closeDeleteConfirmModal();
-          closeUnapproveModal();
-          closePostDrawer();
-          showOverlayModal('submitVideoModal', false);
-          showOverlayModal('newPhotoModal', false);
-          return;
-        }
-
-        if (lbOpen && state.lightbox.postId) {
-          if (e.key === 'ArrowLeft') {
-            e.preventDefault();
-            if (state.lightbox.mode === 'thumb') {
-              state.lightbox.aspect = state.lightbox.aspect === '16:9' ? '9:16' : '16:9';
-              state.lightbox.zoom100 = false;
-              renderLightboxView();
-            } else {
-              openLightbox(state.lightbox.postId, state.lightbox.index - 1);
-            }
-          } else if (e.key === 'ArrowRight') {
-            e.preventDefault();
-            if (state.lightbox.mode === 'thumb') {
-              state.lightbox.aspect = state.lightbox.aspect === '16:9' ? '9:16' : '16:9';
-              state.lightbox.zoom100 = false;
-              renderLightboxView();
-            } else {
-              openLightbox(state.lightbox.postId, state.lightbox.index + 1);
-            }
-          }
-        }
-      });
-
-      // -----------------------------------------------------------------------
-      // 13. INITIALIZE SESSION RESTORE OR SHOW LOGIN GATE
-      // -----------------------------------------------------------------------
-      (async function initPortalSession() {
-        let savedRaw = null;
-        try {
-          savedRaw = sessionStorage.getItem(STORAGE_KEYS.AUTH_SESSION) || localStorage.getItem(STORAGE_KEYS.AUTH_SESSION);
-        } catch (_) { savedRaw = null; }
-
-        if (!savedRaw) return; // Keep Login Gate visible
-
-        try {
-          const parsed = JSON.parse(savedRaw);
-          const member = TEAM_ROSTER[String(parsed.email || '').toLowerCase()];
-          if (!member || !parsed.token) return;
-
-          if (parsed.isDemo) {
-            let demoSaved = null;
-            try { demoSaved = JSON.parse(localStorage.getItem(STORAGE_KEYS.DEMO_POSTS) || 'null'); } catch (_) { demoSaved = null; }
-            enterAuthenticatedShell(member, parsed.token, Array.isArray(demoSaved) && demoSaved.length ? demoSaved : getInitialDemoPosts(), true, false);
-            return;
-          }
-
-          document.getElementById('loginEmail').value = member.email;
-          await authenticateTeamMember(member.email, parsed.token, Boolean(localStorage.getItem(STORAGE_KEYS.AUTH_SESSION)));
-        } catch (_) { /* stay on login gate */ }
-      })();
-    })();
-  </script>
-</body>
-</html>
+// ... existing code ... -->
